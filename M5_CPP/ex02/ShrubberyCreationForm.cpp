@@ -52,14 +52,18 @@ void	ShrubberyCreationForm::executeAction() const
 
 	// file.exceptions(std::ifstream::failbit | std::ifstream::badbit);
 	file.open(filename.c_str());
-	file << "       _-_" << std::endl;
-	file << "    /~~   ~~\\" << std::endl;
-	file << " /~~         ~~\\" << std::endl;
-	file << "{               }" << std::endl;
-	file << " \\  _-     -_  /" << std::endl;
-	file << "   ~  \\\\ //  ~" << std::endl;
-	file << "_- -   | | _- _" << std::endl;
-	file << "  _ -  | |   -_" << std::endl;
-	file << "      // \\\\" << std::endl;
+	file << "          # ### ##" << std::endl;
+	file << "        # ###|# ####" << std::endl;
+	file << "      ### V #|### |/####"<< std::endl;
+	file << "     ##V #/ V| /##/_/##/_#"<< std::endl;
+	file << "   ### // V##|/ V  # V##/ #" << std::endl;
+	file << " ##_V#VV  ## | #/###_/_##_####" << std::endl;
+	file << "## #### # | #| /  #### ##/##" << std::endl;
+	file << " __#_--###`  |{,###---###-~" << std::endl;
+	file << "            {}{" << std::endl;
+	file << "            }}{" << std::endl;
+	file << "            }}{" << std::endl;
+	file << "            {{}" << std::endl;
+	file << "        -----------" << std::endl;
 	file.close();
 }

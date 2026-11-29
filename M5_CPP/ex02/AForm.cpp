@@ -93,11 +93,12 @@ void AForm::beSigned(Bureaucrat const &bur)
 		_isSigned = true;
 }
 
-// void AForm::execute(lexecuteur)
-// {
-	// si le formulaire n'est pas signe
-		// lancer FormNotSignedException
-	// si le grade de lexecuteur est PLUS GRAND que _gradeExecuter
-		// lancer GradeTooLowException
-	// appeler executeAction()
-// }
+void AForm::execute(Bureaucrat const & executor)
+{
+	if (executor.getGrade() > _gradeExecuter) // si le grade de lexecuteur est PLUS GRAND que _gradeExecuter
+		throw GradeTooLowException(); // lancer GradeTooLowException
+	else if (_isSigned == false) // si le formulaire n'est pas signe
+		throw FormNotSignedException(); // lancer FormNotSignedException
+	else
+		executeAction(); // appeler executeAction()
+}

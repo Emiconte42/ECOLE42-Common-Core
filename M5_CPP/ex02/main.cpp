@@ -2,6 +2,8 @@
 #include "AForm.hpp"
 #include "utils/utils.hpp"
 #include "ShrubberyCreationForm.hpp"
+#include "RobotomyRequestForm.hpp"
+#include "PresidentialPardonForm.hpp"
 
 void	title(std::string str)
 {
@@ -12,9 +14,14 @@ int main()
 	title("--- test ---");
 	try
 	{
-		ShrubberyCreationForm Shrubbery("salut");
-		Bureaucrat Chef("Bobby", 10);
-		Chef.executeAction();
+		ShrubberyCreationForm SCform("salut");
+		PresidentialPardonForm PPform("bonjour");
+		Bureaucrat chef("Bobby", 1);
+
+		chef.signForm(SCform);
+		chef.signForm(PPform);
+		SCform.execute(chef);
+		PPform.execute(chef);
 	}
 	catch (std::exception & e)
 	{

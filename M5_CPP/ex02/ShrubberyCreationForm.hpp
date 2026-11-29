@@ -23,8 +23,7 @@ class ShrubberyCreationForm : public AForm
 		std::string				getTarget() const;
 
 	protected :
-		void			executeAction(void) const;
-		// void					createFile() const;
+		void					executeAction(void) const;
 };
 
 #endif
