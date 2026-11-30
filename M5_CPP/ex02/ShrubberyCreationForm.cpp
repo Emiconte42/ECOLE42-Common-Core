@@ -13,17 +13,27 @@ ShrubberyCreationForm::ShrubberyCreationForm(std::string const &target) : AForm(
 {
 	if (CALL_LOG)
 		std::cout << GREEN << "---- ShrubberyCreationForm : Parametric constructor called" << endofline;
-	// if (gradeSigner > 150 || gradeExecuter > 150)
-// 		throw AForm::GradeTooLowException();
-// 	else if (gradeSigner < 1 || gradeExecuter < 1)
-// 		throw AForm::GradeTooHighException(); 
 }
 
+// Constructeur de copie : copie la partie AForm puis la cible
 ShrubberyCreationForm::ShrubberyCreationForm(ShrubberyCreationForm const & cpy) : AForm(cpy)
 {
 	if (CALL_LOG)
 		std::cout << GREEN << "---- ShrubberyCreationForm : Copy constructor called" << endofline;
 	*this = cpy;
+}
+
+// Operateur d'affectation : copie la cible et le statut signe (via AForm::operator=)
+ShrubberyCreationForm &ShrubberyCreationForm::operator=(ShrubberyCreationForm const &other)
+{
+	if (CALL_LOG)
+		std::cout << "---- ShrubberyCreationForm : Copy assignment operator called" << endofline;
+	if (this != &other)
+	{
+		_target = other.getTarget();
+		AForm::operator=(other);
+	}
+	return (*this);
 }
 
 ShrubberyCreationForm::~ShrubberyCreationForm()
@@ -37,21 +47,16 @@ std::string ShrubberyCreationForm::getTarget() const
 	return (this->_target);
 }
 
-ShrubberyCreationForm &ShrubberyCreationForm::operator=(ShrubberyCreationForm const &other)
-{
-	if (CALL_LOG)
-		std::cout << "---- ShrubberyCreationForm : Copy assignment operator called" << endofline;
-	(void) other;
-	return (*this);
-}
-
+// Cree le fichier <target>_shrubbery et y dessine un arbre
+// Leve FileOpenException si le fichier ne peut pas etre cree.
 void	ShrubberyCreationForm::executeAction() const
 {
 	std::ofstream	file;
 	std::string		filename = this->_target + "_shrubbery";
 
-	// file.exceptions(std::ifstream::failbit | std::ifstream::badbit);
 	file.open(filename.c_str());
+	if (!file.is_open())
+		throw FileOpenException();
 	file << "          # ### ##" << std::endl;
 	file << "        # ###|# ####" << std::endl;
 	file << "      ### V #|### |/####"<< std::endl;
@@ -66,4 +71,9 @@ void	ShrubberyCreationForm::executeAction() const
 	file << "            {{}" << std::endl;
 	file << "        -----------" << std::endl;
 	file.close();
+}
+
+const char *ShrubberyCreationForm::FileOpenException::what() const throw ()
+{
+	return ("the output file cannot be opened");
 }

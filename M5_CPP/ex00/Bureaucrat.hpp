@@ -12,11 +12,11 @@ class Bureaucrat
 		int					_grade;
 
 	public :
-		Bureaucrat(); // constructeur par defaut
-		Bureaucrat(std::string const name, int grade); // constructeur par defaut avec name et grade
-		Bureaucrat (Bureaucrat const & cpy); // constructeur par copie
-		Bureaucrat & operator=(Bureaucrat const &other); // operateur d'assignation
-		~Bureaucrat(); // destructeur
+		Bureaucrat();
+		Bureaucrat(std::string const name, int grade);
+		Bureaucrat (Bureaucrat const & cpy);
+		Bureaucrat & operator=(Bureaucrat const &other);
+		~Bureaucrat();
 
 		std::string getName() const;
 		int getGrade() const;
@@ -36,6 +36,6 @@ class Bureaucrat
 		};
 };
 
-std::ostream & operator<<(std::ostream &o, Bureaucrat const &pointGrade);
+std::ostream & operator<<(std::ostream &o, Bureaucrat const &bur);
 
 #endif

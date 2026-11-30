@@ -24,6 +24,17 @@ Bureaucrat::Bureaucrat(Bureaucrat const & cpy) : _name(cpy._name), _grade(cpy._g
 		std::cout << GREEN << "Bureaucrat : Copy constructor called" << endofline;
 }
 
+Bureaucrat &Bureaucrat::operator=(Bureaucrat const &other)
+{
+	if (CALL_LOG)
+		std::cout << "Bureaucrat : Copy assignment operator called" << endofline;
+	if (this != &other)
+	{
+		this->_grade = other.getGrade();
+	}
+	return (*this);
+}
+
 Bureaucrat::~Bureaucrat()
 {
 	if (CALL_LOG)
@@ -39,37 +50,6 @@ int Bureaucrat::getGrade() const
 {
 	return (this->_grade);
 }
-
-Bureaucrat &Bureaucrat::operator=(Bureaucrat const &other)
-{
-	if (CALL_LOG)
-		std::cout << "Bureaucrat : Copy assignment operator called" << endofline;
-	if (this != &other)
-	{
-		this->_grade = other.getGrade();
-	}
-	return (*this);
-}
-
-std::ostream & operator<<(std::ostream &o, Bureaucrat const &bur)
-{
-	o << bur.getName();
-	o << ", bureaucrat grade ";
-	o << bur.getGrade();
-	o << ".";
-	return (o);
-}
-
-const char *Bureaucrat::GradeTooHighException::what() const throw ()
-{
-	return ("Bureaucrat: grade too high - grade < 1");
-}
-
-const char *Bureaucrat::GradeTooLowException::what() const throw ()
-{
-	return ("Bureaucrat: grade too low - grade > 150");
-}
-
 
 void Bureaucrat::incrementGrade()
 {
@@ -90,10 +70,53 @@ void Bureaucrat::signForm(AForm &form) const
 	try
 	{
 		form.beSigned(*this);
-		std::cout << this->_name << " signed " << form.getName() << std::endl;
+		if (CALL_LOG)
+			std::cout << "Bureaucrat : ";
+		std::cout << this->_name << " signed " << form.getName() << "." << std::endl;
 	}
 	catch (std::exception & e)
 	{
+		if (CALL_LOG)
+			std::cout << "Bureaucrat : ";
 		std::cout << this->_name << " couldn't sign " << form.getName() << " because " << e.what() << "." << std::endl;
 	}
+}
+
+// Tente d'executer le formulaire et affiche le resultat.
+// Attrape toute exception (grade, non signe, fichier...) pour afficher
+// la raison de l'echec au lieu de la laisser remonter.
+void Bureaucrat::executeForm(AForm const & form) const
+{
+	try
+	{
+		form.execute(*this);
+		if (CALL_LOG)
+			std::cout << "Bureaucrat : ";
+		std::cout << this->_name << " executed " << form.getName() << "." << std::endl;
+	}
+	catch (std::exception & e)
+	{
+		if (CALL_LOG)
+			std::cout << "Bureaucrat : ";
+		std::cout << this->_name << " couldn't execute " << form.getName() << " because " << e.what() << "." << std::endl;
+	}
+}
+
+const char *Bureaucrat::GradeTooHighException::what() const throw ()
+{
+	return ("grade too high (highest is 1)");
+}
+
+const char *Bureaucrat::GradeTooLowException::what() const throw ()
+{
+	return ("grade too low (lowest is 150)");
+}
+
+std::ostream & operator<<(std::ostream &o, Bureaucrat const &bur)
+{
+	o << bur.getName();
+	o << ", bureaucrat grade ";
+	o << bur.getGrade();
+	o << ".";
+	return (o);
 }

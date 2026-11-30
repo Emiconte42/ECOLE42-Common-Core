@@ -1,7 +1,7 @@
 #include "RobotomyRequestForm.hpp"
 #include "AForm.hpp"
 #include "utils/utils.hpp"
-#include <fstream>
+#include <cstdlib>
 
 RobotomyRequestForm::RobotomyRequestForm() : AForm("Robotomy Request", _gradeSign, _gradeExec), _target("Untargeted")
 { 
@@ -13,17 +13,27 @@ RobotomyRequestForm::RobotomyRequestForm(std::string const &target) : AForm("Rob
 {
 	if (CALL_LOG)
 		std::cout << GREEN << "---- RobotomyRequestForm : Parametric constructor called" << endofline;
-	// if (gradeSigner > 150 || gradeExecuter > 150)
-// 		throw AForm::GradeTooLowException();
-// 	else if (gradeSigner < 1 || gradeExecuter < 1)
-// 		throw AForm::GradeTooHighException(); 
 }
 
+// Constructeur de copie : copie la partie AForm puis la cible
 RobotomyRequestForm::RobotomyRequestForm(RobotomyRequestForm const & cpy) : AForm(cpy)
 {
 	if (CALL_LOG)
 		std::cout << GREEN << "---- RobotomyRequestForm : Copy constructor called" << endofline;
 	*this = cpy;
+}
+
+// Operateur d'affectation : copie la cible et le statut signe (via AForm::operator=)
+RobotomyRequestForm &RobotomyRequestForm::operator=(RobotomyRequestForm const &other)
+{
+	if (CALL_LOG)
+		std::cout << "---- RobotomyRequestForm : Copy assignment operator called" << endofline;
+	if (this != &other)
+	{
+		_target = other.getTarget();
+		AForm::operator=(other);
+	}
+	return (*this);
 }
 
 RobotomyRequestForm::~RobotomyRequestForm()
@@ -37,20 +47,24 @@ std::string RobotomyRequestForm::getTarget() const
 	return (this->_target);
 }
 
-RobotomyRequestForm &RobotomyRequestForm::operator=(RobotomyRequestForm const &other)
-{
-	if (CALL_LOG)
-		std::cout << "---- RobotomyRequestForm : Copy assignment operator called" << endofline;
-	(void) other;
-	return (*this);
-}
-
+// Fait des bruits de perceuse, puis reussit la robotomie
+// une fois sur deux (rand() pair ou impair) ca reussi.
 void	RobotomyRequestForm::executeAction() const
 {
-	50% du temps c'est succes sinon fail... comment faire ? 
-	std::cout << "Fait des bruits de perceuse." << std::endl;
-	if ()
-		std::cout << this->_target << " Successfull : has been robotomized." << std::endl;
+	unsigned int random = std::rand();
+	if (CALL_LOG)
+		std::cout << "---- RobotomyRequestForm : ";
+	std::cout << "Vrrrrrrrr...Vrrrr....vrrrrr." << std::endl;
+	if (random % 2 == 1)
+	{
+		if (CALL_LOG)
+			std::cout << "---- RobotomyRequestForm : ";
+		std::cout << this->_target << " has been robotomized successfully." << std::endl;
+	}
 	else
-		std::cout << "Oops... The robotomization has failed for " << this->_target << "." << std::endl;
+	{
+		if (CALL_LOG)
+			std::cout << "---- RobotomyRequestForm : ";
+		std::cout << "Oops... Robotomy failed on " << this->_target << "." << std::endl;
+	}
 }

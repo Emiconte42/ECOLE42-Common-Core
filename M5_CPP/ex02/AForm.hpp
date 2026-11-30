@@ -8,9 +8,6 @@
 
 class AForm
 {
-	protected :
-		virtual void		executeAction(void) const = 0;
-
 	private :
 		std::string const	_name;
 		bool				_isSigned;
@@ -29,7 +26,7 @@ class AForm
 		int					getGradeToSign() const;
 		int					getGradeToExecute() const;
 		void				beSigned(Bureaucrat const &bur);
-		void				execute(Bureaucrat const & executor);
+		void				execute(Bureaucrat const & executor) const;
 
 		class GradeTooHighException : public std::exception
 		{
@@ -46,8 +43,11 @@ class AForm
 			public :
 				virtual  const char *what() const throw();
 		};
+
+	protected :
+		virtual void		executeAction(void) const = 0;
 };
 
-std::ostream & operator<<(std::ostream &o, AForm const &pointGrade);
+std::ostream & operator<<(std::ostream &o, AForm const &form);
 
 #endif

@@ -25,7 +25,7 @@ class Form
 		bool			getSigned() const;
 		int				getGradeToSign() const;
 		int				getGradeToExecute() const;
-		void			beSigned(Bureaucrat const &bur); // beSigned reçoit une reference vers un Bureaucrat constant, et ne renvoie rien
+		void			beSigned(Bureaucrat const &bur);
 
 		class GradeTooHighException : public std::exception
 		{
@@ -39,6 +39,6 @@ class Form
 		};
 };
 
-std::ostream & operator<<(std::ostream &o, Form const &pointGrade);
+std::ostream & operator<<(std::ostream &o, Form const &form);
 
 #endif

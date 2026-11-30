@@ -1,7 +1,6 @@
 #include "PresidentialPardonForm.hpp"
 #include "AForm.hpp"
 #include "utils/utils.hpp"
-#include <fstream>
 
 PresidentialPardonForm::PresidentialPardonForm() : AForm("Presidential Pardon", _gradeSign, _gradeExec), _target("Untargeted")
 { 
@@ -13,10 +12,6 @@ PresidentialPardonForm::PresidentialPardonForm(std::string const &target) : AFor
 {
 	if (CALL_LOG)
 		std::cout << GREEN << "---- PresidentialPardonForm : Parametric constructor called" << endofline;
-	// if (gradeSigner > 150 || gradeExecuter > 150)
-// 		throw AForm::GradeTooLowException();
-// 	else if (gradeSigner < 1 || gradeExecuter < 1)
-// 		throw AForm::GradeTooHighException(); 
 }
 
 PresidentialPardonForm::PresidentialPardonForm(PresidentialPardonForm const & cpy) : AForm(cpy)
@@ -24,6 +19,19 @@ PresidentialPardonForm::PresidentialPardonForm(PresidentialPardonForm const & cp
 	if (CALL_LOG)
 		std::cout << GREEN << "---- PresidentialPardonForm : Copy constructor called" << endofline;
 	*this = cpy;
+}
+
+// Operateur d'affectation : copie la cible et le statut signe (via AForm::operator=)
+PresidentialPardonForm &PresidentialPardonForm::operator=(PresidentialPardonForm const &other)
+{
+	if (CALL_LOG)
+		std::cout << "---- PresidentialPardonForm : Copy assignment operator called" << endofline;
+	if (this != &other)
+	{
+		_target = other.getTarget();
+		AForm::operator=(other);
+	}
+	return (*this);
 }
 
 PresidentialPardonForm::~PresidentialPardonForm()
@@ -37,15 +45,9 @@ std::string PresidentialPardonForm::getTarget() const
 	return (this->_target);
 }
 
-PresidentialPardonForm &PresidentialPardonForm::operator=(PresidentialPardonForm const &other)
-{
-	if (CALL_LOG)
-		std::cout << "---- PresidentialPardonForm : Copy assignment operator called" << endofline;
-	(void) other;
-	return (*this);
-}
-
 void	PresidentialPardonForm::executeAction() const
 {
-    std::cout << getTarget() << " a ete gracie par Zaphod Beeblerox." << endofline;
+	if (CALL_LOG)
+		std::cout << "---- PresidentialPardonForm : ";
+	std::cout << getTarget() << " has been pardoned by Zaphod Beeblebrox." << endofline;
 }

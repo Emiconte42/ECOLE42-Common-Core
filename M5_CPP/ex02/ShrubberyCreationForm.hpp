@@ -22,6 +22,12 @@ class ShrubberyCreationForm : public AForm
 
 		std::string				getTarget() const;
 
+		class FileOpenException : public std::exception
+		{
+			public :
+				virtual const char *what() const throw();
+		};
+
 	protected :
 		void					executeAction(void) const;
 };

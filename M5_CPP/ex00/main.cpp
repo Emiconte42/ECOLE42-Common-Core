@@ -2,45 +2,45 @@
 #include "utils/utils.hpp"
 
 /*
-Mots nouveaux
-	try : « essaie ce bloc ». C'est le numéro risqué.
-	throw : « je tombe ! ». On lance une alarme. La fonction s'arrête tout de suite.
-	catch : le filet. Il attrape l'alarme et décide quoi faire (souvent : afficher le message).
-	exception : l'objet alarme qui tombe. Il transporte un message, qu'on lit avec what().
+Rappel des mots-cles
+	try       : "essaie ce bloc", le code qui peut lancer une exception.
+	throw     : lance une exception, la fonction s'arrete tout de suite.
+	catch     : attrape l'exception et decide quoi faire (souvent : afficher le message).
+	exception : l'objet lance, il transporte un message que l'on lit avec what().
 */
 
-static void	title(std::string const &str)
+void	title(int i, std::string const &str)
 {
-	std::cout << BOLD_YELLOW << "\n===== " << str << " =====" << endofline;
+	std::cout << std::endl << BOLD_YELLOW << "===== TEST " << i << " : " << str << endofline;
 }
 
+// chaque test a son propre try/catch pour qu'une exception
+// n'empeche pas les tests suivants de s'executer
 int main()
 {
-	title("TEST 1 - normal");
+	title(1, "Normal use");
 	try
 	{
-		// le numero risque : du code qui peut lancer une alarme
 		Bureaucrat bureaucrat("Bob", 40);
 		Bureaucrat bureaucrat1;
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat  : " << bureaucrat << std::endl;
 		std::cout << "bureaucrat1 : " << bureaucrat1 << std::endl;
 		bureaucrat.decrementGrade();
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat  : " << bureaucrat << std::endl;
 		bureaucrat.incrementGrade();
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat  : " << bureaucrat << std::endl;
 		bureaucrat.incrementGrade();
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat  : " << bureaucrat << std::endl;
 		bureaucrat.decrementGrade();
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat  : " << bureaucrat << std::endl;
 	}
 	catch (std::exception & e)
 	{
-		std::cout << RED << e.what() << endofline; // le filet : on lit le message
+		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 2 - Grade = 1");
+	// Grade 1 : incrementer doit lever GradeTooHighException
+	title(2, "Grade 1, increment");
 	try
 	{
 		Bureaucrat bureaucrat("Paul", 1);
@@ -53,9 +53,8 @@ int main()
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 3 - Grade = 0");
+	// Grade 0 : la construction doit lever GradeTooHighException
+	title(3, "Grade 0, construction");
 	try
 	{
 		Bureaucrat bureaucrat("Sam", 0);
@@ -65,9 +64,8 @@ int main()
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 4 - Grade = 150");
+	// Grade 150 : decrementer doit lever GradeTooLowException
+	title(4, "Grade 150, decrement");
 	try
 	{
 		Bureaucrat bureaucrat("Henry", 150);
@@ -80,9 +78,8 @@ int main()
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 5 - Grade = 151");
+	// Grade 151 : la construction doit lever GradeTooLowException
+	title(5, "Grade 151, construction");
 	try
 	{
 		Bureaucrat bureaucrat("Sam", 151);
@@ -92,48 +89,45 @@ int main()
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 6 - copie d'assignation");
+	// seul le grade est copie, le nom (constant) reste "Default"
+	title(6, "Copy assignment operator");
 	try
 	{
 		Bureaucrat bureaucrat("Jerry", 50);
 		Bureaucrat bureaucrat1;
 		bureaucrat1 = bureaucrat;
 
-		std::cout << "bureaucrat : " << bureaucrat1 << std::endl;
+		std::cout << "bureaucrat1 : " << bureaucrat1 << std::endl;
 	}
 	catch (std::exception & e)
 	{
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 7 - constructeur par copie");
+	// la copie est independante de l'original
+	title(7, "Copy constructor");
 	try
 	{
 		Bureaucrat bureaucrat("Tom", 42);
-		Bureaucrat copie(bureaucrat);
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
-		std::cout << "copie : " << copie << std::endl;
-		copie.incrementGrade();
-		std::cout << "bureaucrat : " << bureaucrat << std::endl;
-		std::cout << "copie : " << copie << std::endl;
+		Bureaucrat copy(bureaucrat);
+		std::cout << "original : " << bureaucrat << std::endl;
+		std::cout << "copy     : " << copy << std::endl;
+		copy.incrementGrade();
+		std::cout << "original : " << bureaucrat << std::endl;
+		std::cout << "copy     : " << copy << std::endl;
 	}
 	catch (std::exception & e)
 	{
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 8 - auto-assignation (a = a)");
+	// Auto-affectation (a = a) : l'objet ne doit pas etre modifie.
+	title(8, "Self-assignment (a = a)");
 	try
 	{
 		Bureaucrat bureaucrat("Lisa", 10);
-		Bureaucrat &meme = bureaucrat;
-		bureaucrat = meme;
+		Bureaucrat &same = bureaucrat;
+		bureaucrat = same;
 		std::cout << "bureaucrat : " << bureaucrat << std::endl;
 	}
 	catch (std::exception & e)
@@ -141,11 +135,10 @@ int main()
 		std::cout << RED << e.what() << endofline;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 9 - etat apres une exception (increment a 1)");
+	// Etat apres exception : le grade ne doit pas avoir change.
+	// L'objet est declare HORS du try pour pouvoir l'afficher apres le catch.
+	title(9, "State after exception (increment at 1)");
 	{
-		// declare HORS du try pour pouvoir l'afficher apres le catch
 		Bureaucrat bureaucrat("Anna", 1);
 		try
 		{
@@ -155,12 +148,10 @@ int main()
 		{
 			std::cout << RED << e.what() << endofline;
 		}
-		std::cout << "bureaucrat apres catch (attendu : grade 1) : " << bureaucrat << std::endl;
+		std::cout << "after catch (expected grade 1)   : " << bureaucrat << std::endl;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 10 - etat apres une exception (decrement a 150)");
+	title(10, "State after exception (decrement at 150)");
 	{
 		Bureaucrat bureaucrat("Marc", 150);
 		try
@@ -171,18 +162,17 @@ int main()
 		{
 			std::cout << RED << e.what() << endofline;
 		}
-		std::cout << "bureaucrat apres catch (attendu : grade 150) : " << bureaucrat << std::endl;
+		std::cout << "after catch (expected grade 150) : " << bureaucrat << std::endl;
 	}
 
-/*--------------------------------------------------------------------------------------*/
-
-	title("\nTEST 11 - bornes dans le bon sens (doit marcher)");
+	// Bornes dans le bon sens : 150 -> 149 et 1 -> 2 doivent fonctionner.
+	title(11, "Limits in the valid direction");
 	try
 	{
-		Bureaucrat bureaucrat("Bas", 150);
+		Bureaucrat bureaucrat("Intern", 150);
 		std::cout << "bureaucrat : " << bureaucrat << std::endl;
 		bureaucrat.incrementGrade();
-		std::cout << "bureaucrat (attendu : grade 149) : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat (expected grade 149) : " << bureaucrat << std::endl;
 	}
 	catch (std::exception & e)
 	{
@@ -190,10 +180,10 @@ int main()
 	}
 	try
 	{
-		Bureaucrat bureaucrat("Haut", 1);
+		Bureaucrat bureaucrat("Boss", 1);
 		std::cout << "bureaucrat : " << bureaucrat << std::endl;
 		bureaucrat.decrementGrade();
-		std::cout << "bureaucrat (attendu : grade 2) : " << bureaucrat << std::endl;
+		std::cout << "bureaucrat (expected grade 2) : " << bureaucrat << std::endl;
 	}
 	catch (std::exception & e)
 	{

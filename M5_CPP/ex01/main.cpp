@@ -2,12 +2,13 @@
 #include "Form.hpp"
 #include "utils/utils.hpp"
 
-static void	title(std::string const &str)
+void	title(int i, std::string const &str)
 {
-	std::cout << BOLD_YELLOW << "\n===== " << str << " =====" << endofline;
+	std::cout << std::endl << BOLD_YELLOW << "===== TEST " << i << " : " << str << endofline;
 }
 
-/* Essaie de construire un Form et affiche ce qui se passe */
+// Essaie de construire un Form avec les grades donnes et affiche le resultat :
+// le formulaire si tout va bien, sinon le type et le message de l'exception.
 static void	tryCreateForm(std::string const &name, int toSign, int toExec)
 {
 	std::cout << CYAN << "-> Form(\"" << name << "\", " << toSign << ", " << toExec << ")" << endofline;
@@ -28,8 +29,7 @@ static void	tryCreateForm(std::string const &name, int toSign, int toExec)
 
 int	main()
 {
-	/* ------------------------------------------------------------------ */
-	title("1. Construction valide + getters + operator<<");
+	title(1, "Valid construction + getters + operator<<");
 	{
 		Form	form("A38", 50, 25);
 
@@ -40,94 +40,76 @@ int	main()
 		std::cout << "getGradeToExecute() : " << form.getGradeToExecute() << std::endl;
 	}
 
-	/* ------------------------------------------------------------------ */
-	title("2. Construction avec grades limites (1 et 150) -> OK");
-	tryCreateForm("Limite haute", 1, 1);
-	tryCreateForm("Limite basse", 150, 150);
+	// Grades limites (1 et 150) : la construction doit reussir
+	title(2, "Construction with limit grades (1 and 150) -> OK");
+	tryCreateForm("Highest limit", 1, 1);
+	tryCreateForm("Lowest limit", 150, 150);
 
-	/* ------------------------------------------------------------------ */
-	title("3. Construction avec grades invalides -> exceptions");
-	tryCreateForm("Sign trop haut", 0, 50);
-	tryCreateForm("Sign trop bas", 151, 50);
-	tryCreateForm("Exec trop haut", 50, 0);
-	tryCreateForm("Exec trop bas", 50, 151);
+	// Grades hors limites : chaque cas doit lever la bonne exception
+	title(3, "Construction with invalid grades -> exceptions");
+	tryCreateForm("Sign too high", 0, 50);
+	tryCreateForm("Sign too low", 151, 50);
+	tryCreateForm("Exec too high", 50, 0);
+	tryCreateForm("Exec too low", 50, 151);
 
-	/* ------------------------------------------------------------------ */
-	title("4. beSigned() appele directement");
+	// beSigned() appele directement : grade superieur, egal, puis insuffisant
+	title(4, "beSigned() called directly");
 	{
 		Bureaucrat	boss("Boss", 10);
-		Bureaucrat	employe("Employe", 50);
-		Bureaucrat	stagiaire("Stagiaire", 150);
+		Bureaucrat	employee("Employee", 50);
+		Bureaucrat	intern("Intern", 150);
 		Form		f1("F1", 50, 2);
 		Form		f2("F2", 50, 50);
 		Form		f3("F3", 50, 50);
 
 		f1.beSigned(boss);
-		std::cout << "Boss (10) signe F1 (50)  -> signed = " << f1.getSigned() << std::endl;
+		std::cout << "Boss (10) signs F1 (50)     -> signed = " << f1.getSigned() << std::endl;
 
-		f2.beSigned(employe);
-		std::cout << "Employe (50) signe F2 (50)  -> signed = " << f2.getSigned() << std::endl;
+		f2.beSigned(employee);
+		std::cout << "Employee (50) signs F2 (50) -> signed = " << f2.getSigned() << std::endl;
 
 		try
 		{
-			f3.beSigned(stagiaire);
-			std::cout << RED << "ERREUR : aurait du lever une exception" << endofline;
+			f3.beSigned(intern);
+			std::cout << RED << "ERROR : an exception should have been thrown" << endofline;
 		}
 		catch (Form::GradeTooLowException &e)
 		{
-			std::cout << "Stagiaire (150) signe F3 (50) -> exception : " << e.what() << std::endl;
+			std::cout << "Intern (150) signs F3 (50)  -> exception : " << e.what() << std::endl;
 		}
-		std::cout << "F3 signed = " << f3.getSigned() << " (doit rester 0)" << std::endl;
+		std::cout << "F3 signed = " << f3.getSigned() << " (must stay 0)" << std::endl;
 	}
 
-	/* ------------------------------------------------------------------ */
-	title("5. Bureaucrat::signForm() : reussite et echec");
+	// signForm() : echec puis reussite, avec affichage de l'etat du formulaire
+	// + signer deux fois le meme formulaire : aucune erreur attendue
+	title(5, "Bureaucrat::signForm() : failure and success");
 	{
 		Bureaucrat	alice("Alice", 1);
 		Bureaucrat	bob("Bob", 149);
-		Form		contrat("Contrat", 100, 100);
+		Form		contract("Contract", 100, 100);
 
-		bob.signForm(contrat);		// echec : 149 > 100
-		std::cout << contrat << std::endl;
-		alice.signForm(contrat);	// reussite
-		std::cout << contrat << std::endl;
+		bob.signForm(contract);
+		std::cout << contract << std::endl;
+		alice.signForm(contract);
+		std::cout << contract << std::endl;
+		alice.signForm(contract);
 	}
 
-	/* ------------------------------------------------------------------ */
-	title("6. Signer un formulaire deja signe");
-	{
-		Bureaucrat	alice("Alice", 1);
-		Form		form("Deja signe", 10, 10);
-
-		alice.signForm(form);
-		alice.signForm(form);
-	}
-
-	/* ------------------------------------------------------------------ */
-	title("7. Forme canonique : copie et assignation");
+	// Forme canonique : la copie garde tout, l'affectation ne copie que
+	// _isSigned (le nom et les grades sont constants).
+	title(6, "Canonical form : copy and assignment");
 	{
 		Bureaucrat	alice("Alice", 1);
 		Form		original("Original", 20, 20);
 
 		alice.signForm(original);
 
-		Form		copie(original);
-		std::cout << "Copie    : " << copie << std::endl;
+		Form		copy(original);
+		std::cout << "Copy     : " << copy << std::endl;
 
-		Form		autre("Autre", 140, 140);
-		autre = original;	// seul _isSigned est copie (le reste est const)
-		std::cout << "Assigne  : " << autre << std::endl;
-	}
-
-	/* ------------------------------------------------------------------ */
-	title("8. Attraper une exception de Form avec std::exception &");
-	try
-	{
-		Form	bad("Bad", 200, 1);
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << "std::exception : " << e.what() << endofline;
+		Form		other("Other", 140, 140);
+		other = original;
+		std::cout << "Assigned : " << other << std::endl;
 	}
 
 	return (0);
