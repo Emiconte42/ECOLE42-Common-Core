@@ -1,34 +1,37 @@
 #include "Bureaucrat.hpp"
 #include "AForm.hpp"
+#include "Intern.hpp"
 #include "utils/utils.hpp"
-#include "ShrubberyCreationForm.hpp"
-#include "RobotomyRequestForm.hpp"
-#include "PresidentialPardonForm.hpp"
 #include <cstdlib>
 #include <ctime>
+
+// Choix fait dans ce main : si le nom du formulaire est inconnu,
+// makeForm() affiche un message d'erreur et renvoie NULL.
+// (Si tu choisis plutot de lancer une exception, les try/catch l'attrapent aussi.)
 
 void	title(int i, std::string const &str)
 {
 	std::cout << std::endl << BOLD_YELLOW << "===== TEST " << i << " : " << str << endofline;
 }
 
-// Shrubbery (signature : grade 145 minimum, execution : grade 137 minimum).
-// Intern (140) peut signer (140 <= 145) mais pas executer (140 > 137) : echec.
-// Gardener (137) execute pile a la limite (137 <= 137) : reussite.
-void	testShrubbery()
+// L'exemple exact du sujet : le stagiaire cree un RobotomyRequestForm cible "Bender".
+// makeForm() fait un "new" : c'est le main qui doit faire le "delete".
+void	testSubjectExample()
 {
-	title(1, "ShrubberyCreationForm");
+	title(1, "Exemple du sujet : robotomy request -> Bender");
 	try
 	{
-		ShrubberyCreationForm	form("home");
-		Bureaucrat				gardener("Gardener", 137);
-		Bureaucrat				intern("Intern", 140);
+		Intern		someRandomIntern;
+		AForm		*rrf;
+		Bureaucrat	boss("Boss", 1);
 
-		std::cout << form << std::endl;
-		intern.signForm(form);
-		intern.executeForm(form);
-		gardener.executeForm(form);
-		std::cout << "-> check the file home_shrubbery" << std::endl;
+		rrf = someRandomIntern.makeForm("robotomy request", "Bender");
+		if (rrf == NULL)
+			return ;
+		std::cout << *rrf << std::endl;
+		boss.signForm(*rrf);
+		boss.executeForm(*rrf);
+		delete rrf;
 	}
 	catch (std::exception &e)
 	{
@@ -36,143 +39,128 @@ void	testShrubbery()
 	}
 }
 
-// Shrubbery : la cible est dans un dossier inexistant,
-// « dans le dossier no_such_dir, cree le fichier home_shrubbery » -> echec
-void	testShrubberyFileError()
-{
-	title(2, "ShrubberyCreationForm - cannot create file");
-	try
-	{
-		ShrubberyCreationForm	form("no_such_dir/home");
-		Bureaucrat				boss("Boss", 1);
+// // Les trois noms valides. Chaque formulaire cree doit etre du bon type :
+// // on le verifie avec son nom, ses grades, et ce que fait execute().
+// void	testAllForms()
+// {
+// 	title(2, "Les trois noms de formulaires valides");
+// 	Intern		intern;
+// 	Bureaucrat	boss("Boss", 1);
+// 	std::string	names[3] = {"shrubbery creation", "robotomy request", "presidential pardon"};
+// 	std::string	targets[3] = {"office", "R2D2", "Arthur Dent"};
 
-		boss.signForm(form);
-		boss.executeForm(form);
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << e.what() << endofline;
-	}
-}
+// 	for (int i = 0; i < 3; i++)
+// 	{
+// 		AForm	*form = NULL;
+// 		try
+// 		{
+// 			std::cout << std::endl << CYAN << "-> makeForm(\"" << names[i]
+// 				<< "\", \"" << targets[i] << "\")" << endofline;
+// 			form = intern.makeForm(names[i], targets[i]);
+// 			if (form == NULL)
+// 				continue ;
+// 			std::cout << *form << std::endl;
+// 			boss.signForm(*form);
+// 			boss.executeForm(*form);
+// 		}
+// 		catch (std::exception &e)
+// 		{
+// 			std::cout << RED << e.what() << endofline;
+// 		}
+// 		delete form;
+// 	}
+// 	std::cout << "-> check the file office_shrubbery" << std::endl;
+// }
 
-// Robotomy (sign 72, exec 45) : le meme formulaire est execute plusieurs fois
-// « 50 % de chances » veut dire que chaque tentative a une chance sur deux 
-// de réussir, indépendamment des autres.
-void	testRobotomy()
-{
-	title(3, "RobotomyRequestForm");
-	try
-	{
-		RobotomyRequestForm	form("Bender");
-		Bureaucrat			doctor("Doctor", 45);
+// // Noms invalides : un message d'erreur explicite doit s'afficher, et aucun
+// // formulaire ne doit etre cree. Le sujet ne parle pas de majuscules :
+// // on considere que seul le nom exact est accepte.
+// void	testUnknownForms()
+// {
+// 	title(3, "Noms de formulaires inconnus -> erreur explicite");
+// 	Intern		intern;
+// 	std::string	badNames[5] = {"coffee making", "Robotomy Request", "robotomy", "", "robotomy request "};
 
-		doctor.signForm(form);
-		for (int i = 0; i < 6; i++)
-			doctor.executeForm(form);
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << e.what() << endofline;
-	}
-}
+// 	for (int i = 0; i < 5; i++)
+// 	{
+// 		try
+// 		{
+// 			std::cout << std::endl << CYAN << "-> makeForm(\"" << badNames[i]
+// 				<< "\", \"Nobody\")" << endofline;
+// 			AForm	*form = intern.makeForm(badNames[i], "Nobody");
+// 			if (form != NULL)
+// 			{
+// 				std::cout << RED << "ERROR : a form was created" << endofline;
+// 				delete form;
+// 			}
+// 		}
+// 		catch (std::exception &e)
+// 		{
+// 			std::cout << RED << e.what() << endofline;
+// 		}
+// 	}
+// }
 
-// Presidential (sign 25, exec 5) : execution refusee car non signe,
-// signature refusee au grade 26, puis signature et execution reussies.
-void	testPresidential()
-{
-	title(4, "PresidentialPardonForm");
-	try
-	{
-		PresidentialPardonForm	form("Arthur Dent");
-		Bureaucrat				president("President", 5);
-		Bureaucrat				clerk("Clerk", 26);
+// // Le formulaire cree par le stagiaire respecte toujours les regles des grades :
+// // le stagiaire cree, mais ce sont les bureaucrates qui signent et executent.
+// void	testGradesStillApply()
+// {
+// 	title(4, "Le formulaire de l'Intern respecte les regles de grade");
+// 	Intern	intern;
+// 	AForm	*form = intern.makeForm("presidential pardon", "Ford Prefect");
 
-		president.executeForm(form);
-		clerk.signForm(form);
-		president.signForm(form);
-		clerk.executeForm(form);
-		president.executeForm(form);
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << e.what() << endofline;
-	}
-}
+// 	if (form == NULL)
+// 		return ;
+// 	try
+// 	{
+// 		Bureaucrat	clerk("Clerk", 26);
+// 		Bureaucrat	minister("Minister", 20);
+// 		Bureaucrat	president("President", 5);
 
-// Appel direct de execute() sans passer par executeForm() :
-void	testDirectExecute()
-{
-	title(5, "Direct execute() - exception reaches main");
-	try
-	{
-		PresidentialPardonForm	form("Ford Prefect");
-		Bureaucrat				boss("Boss", 1);
+// 		minister.executeForm(*form);	// refuse : pas signe
+// 		clerk.signForm(*form);			// refuse : 26 > 25
+// 		minister.signForm(*form);		// OK : 20 <= 25
+// 		minister.executeForm(*form);	// refuse : 20 > 5
+// 		president.executeForm(*form);	// OK
+// 	}
+// 	catch (std::exception &e)
+// 	{
+// 		std::cout << RED << e.what() << endofline;
+// 	}
+// 	delete form;
+// }
 
-		form.execute(boss);
-		std::cout << "This line must not be printed" << std::endl;
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << "Caught: " << e.what() << endofline;
-	}
-}
+// // Forme canonique : un Intern doit pouvoir etre copie et affecte,
+// // et la copie doit savoir faire son travail elle aussi.
+// void	testInternCanonical()
+// {
+// 	title(5, "Intern : constructeur de copie et operateur d'affectation");
+// 	Intern	original;
+// 	Intern	copy(original);
+// 	Intern	assigned;
+// 	AForm	*f1;
+// 	AForm	*f2;
 
-// Copie : le constructeur de copie et l'operateur d'affectation
-// doivent conserver la cible et le statut signe.
-void	testCopy()
-{
-	title(6, "Copy constructor and assignment operator");
-	try
-	{
-		ShrubberyCreationForm	original("Marvin");
-		Bureaucrat			boss("Boss", 1);
+// 	assigned = original;
+// 	f1 = copy.makeForm("shrubbery creation", "garden");
+// 	f2 = assigned.makeForm("robotomy request", "Marvin");
+// 	if (f1)
+// 		std::cout << "copy     created : " << f1->getName() << std::endl;
+// 	if (f2)
+// 		std::cout << "assigned created : " << f2->getName() << std::endl;
+// 	delete f1;
+// 	delete f2;
+// }
 
-		boss.signForm(original);
-		ShrubberyCreationForm	copy(original);
-		ShrubberyCreationForm	assigned;
-		assigned = original;
-		std::cout << "copy     : target = " << copy.getTarget()
-			<< ", signed = " << (copy.getSigned() ? "Yes" : "No") << std::endl;
-		std::cout << "assigned : target = " << assigned.getTarget()
-			<< ", signed = " << (assigned.getSigned() ? "Yes" : "No") << std::endl;
-	}
-	catch (std::exception &e)
-	{
-		std::cout << RED << e.what() << endofline;
-	}
-}
-
-// Polymorphisme : les trois formulaires sont manipules via des pointeurs
-// sur AForm. Le destructeur virtuel garantit une destruction complete.
-void	testPolymorphism()
-{
-	title(7, "Polymorphism through AForm pointers");
-	AForm		*forms[3];
-	Bureaucrat	boss("Boss", 1);
-
-	forms[0] = new ShrubberyCreationForm("garden");
-	forms[1] = new RobotomyRequestForm("R2D2");
-	forms[2] = new PresidentialPardonForm("Zaphod");
-	for (int i = 0; i < 3; i++)
-	{
-		boss.signForm(*forms[i]);
-		boss.executeForm(*forms[i]);
-	}
-	for (int i = 0; i < 3; i++)
-		delete forms[i];
-}
-
-// Initialise la fonction srand sur le temps actuel.
-// rand() retourne un nombre aleatoire compris entre 0 et RAND_MAX (utilise par Robotomy)
+// Initialise la fonction srand sur le temps actuel (utilise par Robotomy).
+// Pense a verifier les fuites : valgrind --leak-check=full ./intern
 int	main()
 {
 	std::srand(std::time(NULL));
-	testShrubbery();
-	testShrubberyFileError();
-	testRobotomy();
-	testPresidential();
-	testDirectExecute();
-	testCopy();
-	testPolymorphism();
+	testSubjectExample();
+	// testAllForms();
+	// testUnknownForms();
+	// testGradesStillApply();
+	// testInternCanonical();
 	return (0);
 }

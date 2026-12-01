@@ -18,7 +18,7 @@ void	title(int i, std::string const &str)
 // n'empeche pas les tests suivants de s'executer
 int main()
 {
-	title(1, "Normal use");
+	title(1, "Utilisation normale");
 	try
 	{
 		Bureaucrat bureaucrat("Bob", 40);
@@ -90,7 +90,7 @@ int main()
 	}
 
 	// seul le grade est copie, le nom (constant) reste "Default"
-	title(6, "Copy assignment operator");
+	title(6, "Operateur d'affectation (copy assignment operator)");
 	try
 	{
 		Bureaucrat bureaucrat("Jerry", 50);
@@ -105,7 +105,7 @@ int main()
 	}
 
 	// la copie est independante de l'original
-	title(7, "Copy constructor");
+	title(7, "Constructeur de copie (copy constructor)");
 	try
 	{
 		Bureaucrat bureaucrat("Tom", 42);
@@ -122,7 +122,7 @@ int main()
 	}
 
 	// Auto-affectation (a = a) : l'objet ne doit pas etre modifie.
-	title(8, "Self-assignment (a = a)");
+	title(8, "Auto-affectation (a = a)");
 	try
 	{
 		Bureaucrat bureaucrat("Lisa", 10);
@@ -137,7 +137,7 @@ int main()
 
 	// Etat apres exception : le grade ne doit pas avoir change.
 	// L'objet est declare HORS du try pour pouvoir l'afficher apres le catch.
-	title(9, "State after exception (increment at 1)");
+	title(9, "Etat apres exception (increment a 1)");
 	{
 		Bureaucrat bureaucrat("Anna", 1);
 		try
@@ -151,7 +151,7 @@ int main()
 		std::cout << "after catch (expected grade 1)   : " << bureaucrat << std::endl;
 	}
 
-	title(10, "State after exception (decrement at 150)");
+	title(10, "Etat apres exception (decrement a 150)");
 	{
 		Bureaucrat bureaucrat("Marc", 150);
 		try
@@ -166,7 +166,7 @@ int main()
 	}
 
 	// Bornes dans le bon sens : 150 -> 149 et 1 -> 2 doivent fonctionner.
-	title(11, "Limits in the valid direction");
+	title(11, "Limites dans le sens valide");
 	try
 	{
 		Bureaucrat bureaucrat("Intern", 150);

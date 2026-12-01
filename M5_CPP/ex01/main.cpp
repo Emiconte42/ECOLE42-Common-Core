@@ -29,7 +29,7 @@ static void	tryCreateForm(std::string const &name, int toSign, int toExec)
 
 int	main()
 {
-	title(1, "Valid construction + getters + operator<<");
+	title(1, "Construction valide + getters + operator<<");
 	{
 		Form	form("A38", 50, 25);
 
@@ -41,19 +41,19 @@ int	main()
 	}
 
 	// Grades limites (1 et 150) : la construction doit reussir
-	title(2, "Construction with limit grades (1 and 150) -> OK");
+	title(2, "Construction avec les grades limites (1 et 150) -> OK");
 	tryCreateForm("Highest limit", 1, 1);
 	tryCreateForm("Lowest limit", 150, 150);
 
 	// Grades hors limites : chaque cas doit lever la bonne exception
-	title(3, "Construction with invalid grades -> exceptions");
+	title(3, "Construction avec des grades invalides -> exceptions");
 	tryCreateForm("Sign too high", 0, 50);
 	tryCreateForm("Sign too low", 151, 50);
 	tryCreateForm("Exec too high", 50, 0);
 	tryCreateForm("Exec too low", 50, 151);
 
 	// beSigned() appele directement : grade superieur, egal, puis insuffisant
-	title(4, "beSigned() called directly");
+	title(4, "beSigned() appele directement");
 	{
 		Bureaucrat	boss("Boss", 10);
 		Bureaucrat	employee("Employee", 50);
@@ -82,7 +82,7 @@ int	main()
 
 	// signForm() : echec puis reussite, avec affichage de l'etat du formulaire
 	// + signer deux fois le meme formulaire : aucune erreur attendue
-	title(5, "Bureaucrat::signForm() : failure and success");
+	title(5, "Bureaucrat::signForm() : echec et reussite");
 	{
 		Bureaucrat	alice("Alice", 1);
 		Bureaucrat	bob("Bob", 149);
@@ -97,7 +97,7 @@ int	main()
 
 	// Forme canonique : la copie garde tout, l'affectation ne copie que
 	// _isSigned (le nom et les grades sont constants).
-	title(6, "Canonical form : copy and assignment");
+	title(6, "Forme canonique : copie et affectation");
 	{
 		Bureaucrat	alice("Alice", 1);
 		Form		original("Original", 20, 20);

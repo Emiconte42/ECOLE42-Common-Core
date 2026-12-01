@@ -40,7 +40,7 @@ void	testShrubbery()
 // « dans le dossier no_such_dir, cree le fichier home_shrubbery » -> echec
 void	testShrubberyFileError()
 {
-	title(2, "ShrubberyCreationForm - cannot create file");
+	title(2, "ShrubberyCreationForm - impossible de creer le fichier");
 	try
 	{
 		ShrubberyCreationForm	form("no_such_dir/home");
@@ -102,7 +102,7 @@ void	testPresidential()
 // Appel direct de execute() sans passer par executeForm() :
 void	testDirectExecute()
 {
-	title(5, "Direct execute() - exception reaches main");
+	title(5, "Appel direct de execute() - l'exception remonte au main");
 	try
 	{
 		PresidentialPardonForm	form("Ford Prefect");
@@ -121,7 +121,7 @@ void	testDirectExecute()
 // doivent conserver la cible et le statut signe.
 void	testCopy()
 {
-	title(6, "Copy constructor and assignment operator");
+	title(6, "Constructeur de copie et operateur d'affectation");
 	try
 	{
 		ShrubberyCreationForm	original("Marvin");
@@ -146,7 +146,7 @@ void	testCopy()
 // sur AForm. Le destructeur virtuel garantit une destruction complete.
 void	testPolymorphism()
 {
-	title(7, "Polymorphism through AForm pointers");
+	title(7, "Polymorphisme via des pointeurs sur AForm");
 	AForm		*forms[3];
 	Bureaucrat	boss("Boss", 1);
 
