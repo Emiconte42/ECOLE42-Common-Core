@@ -1,17 +1,19 @@
-// #include "Fixed.hpp"
+#include "ScalarConverter.hpp"
+#include "utils/utils.hpp"
 
-// Fixed::Fixed()
-// {
-// 	std::cout << "Default constructor called" << std::endl;
-// 	this->_rawBits = 0;
-// 	return;
-// }
+ScalarConverter::ScalarConverter() : ajouter la string
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConvrter : Default constructor called" << std::endl;
+	return;
+}
 
-// Fixed::Fixed (Fixed const & cpy)
-// {
-// 	std::cout << "Copy constructor called" << std::endl;
-// 	*this = cpy;
-// }
+Fixed::Fixed (Fixed const & cpy)
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConverter : Copy constructor called" << std::endl;
+	*this = cpy;
+}
 
 // Fixed & Fixed::operator=(Fixed const &other)
 // {

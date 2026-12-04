@@ -26,7 +26,7 @@ class ScalarConverter
 	
 		ScalarConverter & operator=(ScalarConverter const &other);
 		// int getRawBits( void ) const;
-// 		void setRawBits( int const raw );
+		// void setRawBits( int const raw );
 };
 
 #endif
