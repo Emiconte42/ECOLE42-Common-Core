@@ -1,16 +1,15 @@
-#include "Fixed.hpp"
+#include "ScalarConverter.hpp"
 
-int	main( void )
+int	main(int argc, char **argv)
 {
-	Fixed a;
-	Fixed b(a);
-	Fixed c;
-	
-	c = b;
-	
-	std::cout << a.getRawBits() << std::endl;
-	std::cout << b.getRawBits() << std::endl;
-	std::cout << c.getRawBits() << std::endl;
-
-	return 0;
+	if (argc != 2)
+	{
+		std::cerr << "Usage : ./convert <num1>" << std::endl;
+		return (ERROR);
+	}
+	else
+	{
+		ScalarConverter::convert(argv[1]);
+	}
+	return (SUCCESS);
 }

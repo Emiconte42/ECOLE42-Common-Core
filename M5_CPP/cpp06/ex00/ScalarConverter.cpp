@@ -1,39 +1,52 @@
-// #include "Fixed.hpp"
+#include "ScalarConverter.hpp"
+#include "utils/utils.hpp"
 
-// Fixed::Fixed()
-// {
-// 	std::cout << "Default constructor called" << std::endl;
-// 	this->_rawBits = 0;
-// 	return;
-// }
+ScalarConverter::ScalarConverter()
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConverter : Default constructor called" << std::endl;
+}
 
-// Fixed::Fixed (Fixed const & cpy)
-// {
-// 	std::cout << "Copy constructor called" << std::endl;
-// 	*this = cpy;
-// }
+ScalarConverter::ScalarConverter(ScalarConverter const &cpy)
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConverter : Copy constructor called" << std::endl;
+	*this = cpy;
+}
 
-// Fixed & Fixed::operator=(Fixed const &other)
-// {
-// 	std::cout << "Copy assignment operator called" << std::endl;
-// 	this->_rawBits = other.getRawBits();
-// 	return (*this);
-// }
+ScalarConverter & ScalarConverter::operator=(ScalarConverter const &other)
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConverter : Copy assignment operator called" << std::endl;
+	(void) other;
+	return (*this);
+}
 
-// Fixed::~Fixed()
-// {
-// 	std::cout << "Destructor called" << std::endl;
+ScalarConverter::~ScalarConverter()
+{
+	if (CALL_LOG)
+		std::cout << "ScalarConverter : Destructor called" << std::endl;
+}
 
-// }
+static int	isChar(std::string const &str) // faire du booleen
+{
+	if (str.length() != 1)
+	{
+		std::cerr << "isChar : length is too long" << std::endl;
+		return (ERROR);
+	}
+	if ((str >= "A" && str <= "Z") || str >= "a" || str <= "z")
+	{
+		std::cout << "char : " << str << std::endl;
+		return (SUCCESS);
+	}
+	return (SUCCESS);
+}
 
-// int Fixed::getRawBits( void ) const
-// {
-// 	std::cout << "getRawBits member function called" << std::endl;
-// 	return (this->_rawBits);
-// }
-
-// void Fixed::setRawBits( int const raw )
-// {
-// 	this->_rawBits = raw;
-// 	return;
-// }
+void ScalarConverter::convert(std::string const &str)
+{
+	if (isChar(str) == ERROR)
+		return;
+	(void) str;
+	std::cout << "TEST" << std::endl;
+}
