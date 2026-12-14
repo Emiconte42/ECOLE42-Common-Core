@@ -135,36 +135,58 @@ Ensuite :
 
 ---
 
-## 8. Où j'en suis (14/12/2026)
+## 8. Où j'en suis (14/12/2026, fin de journée)
 
 ### Fait ✅
-- `ScalarConverter.hpp` terminé.
-- Makefile : `NAME = convert`.
-- Squelette qui compile : constructeurs, `operator=` (rien à copier, renvoie `*this`), `convert`, `main` (vérifie 1 argument).
-- Fonction `isChar` commencée. Elle compile.
+- `ScalarConverter.hpp` : constructeurs `private`, seul `convert` en `public`.
+- Makefile : `NAME = convert`, `utils/utils.cpp` ajouté dans `SRCS`
+  (ça a réglé l'erreur du linker `undefined reference to endofline` : le `.hpp` = le menu, le `.cpp` = la cuisine).
+- **Étape 0** : texte vide → `str.empty()` en haut de `convert`, message d'erreur + `return;`.
+  (`./convert ""` donne `argc == 2` : une enveloppe vide reste une enveloppe.)
+- **Étape 1** : `isChar` renvoie un `bool`, sans aucun affichage (c'est un trieur, pas un afficheur).
+  Testé : `a` et `*` → oui ; `42`, `7`, `ab` → non.
+- **Étape 2** : `isPseudoLiterals` renvoie un `e_type` :
+  `nan`, `+inf`, `-inf` → `DOUBLE` ; `nanf`, `+inff`, `-inff` → `FLOAT` ; sinon `UNKNOW`.
+  Comparaison de mots entiers avec `==` (pas lettre par lettre, sinon `"nanxyz"` passerait).
+- **Enum `e_type`** en haut du `.cpp`. Pas de `static` devant un enum : c'est un modèle, pas une chose.
+  `UNKNOW` = 0, `CHAR` = 1, `INT` = 2, `FLOAT` = 3, `DOUBLE` = 4.
+- Dans `convert` : variable « post-it » `e_type type = UNKNOW;` déclarée en haut,
+  puis `type = CHAR;` si `isChar` dit oui. Affichage de debug de `type` à la fin.
 
-### En cours 🔧 — étape 1 : repérer un char
-Problèmes repérés dans `isChar`, à traiter **un par un** :
-1. **Le plus important** : `isChar` répond succès/erreur. Elle doit répondre **oui/non**.
-   « Pas un char » n'est pas une erreur : ça veut dire « essaie le type suivant ».
-   Aujourd'hui, `./convert 42` s'arrête au lieu d'afficher un int.
-   → Question en attente : quel type pour dire oui/non ? Que fait `convert` quand c'est « non » ?
-2. Méthode B dit « pas un chiffre », pas « une lettre ». `*` est aussi un char.
-   → Question en attente : pourquoi `7` n'est pas un char ?
-   → Donc la 2e condition de `isChar` (celle avec `"A"`, `"Z"`, `"a"`, `"z"`) est à repenser.
-   À retenir quand même : `str >= "a" || str <= "z"` est **toujours vrai** (`||` au lieu de `&&`).
-3. (Plus tard) comparer le caractère `str[0]` avec `'a'`, plutôt que la string `str` avec `"a"`.
+### Compris en route 💡
+- Dans `convert` (fonction `void`), `return (CHAR);` est impossible, et un `return` arrêterait tout.
+  → On **range** la réponse dans une variable, on ne la renvoie pas.
+- Une variable déclarée dans un `if` meurt à la fin du `if` → il faut la déclarer avant.
+- `e_type type = ...;` **crée** la variable ; `type = ...;` **change** sa valeur.
+- `CHAR` est une valeur, pas une fonction : on n'écrit pas `CHAR(str)`.
+- Comparer un enum avec `false`, c'est le comparer avec la case n°0. Toujours comparer un enum avec ses propres cases.
+- `set but not used` = on écrit dans une variable sans jamais la lire (`-Werror` en fait une erreur).
+- `std::strtod` (pour l'étape 4, déjà vu) : `std::strtod(str.c_str(), &fin)`, header `<cstdlib>`.
+  `fin` pointe sur ce qui reste : `"42"` → `""`, `"4.2f"` → `"f"`, `"abc"` → `"abc"`.
+- Un « parsing général » au début de `convert` refuserait `a` → le filtre des caractères interdits vient **après** le char et les mots spéciaux (étape 3).
 
-### Petits rappels
+### En cours 🔧 — ranger la réponse de `isPseudoLiterals` dans `type`
+- Aujourd'hui, `./convert nan` affiche `0` : la réponse `DOUBLE` est comparée puis **jetée**.
+- À faire :
+  1. Remplacer le bloc `if (isPseudoLiterals(str) == UNKNOW) ... else ...` par un rangement direct dans `type`.
+  2. Ne poser la question **que si** `type` vaut encore `UNKNOW`.
+- Tests attendus : `nan` → 4, `nanf` → 3, `a` → 1, `abc` → 0.
+- `./convert 2` → 0 est **normal** pour l'instant (la détection des int, c'est l'étape 4).
+
+### Petits rappels / nettoyage avant le rendu
+- Enlever tous les messages de debug (`enum type : …`, « pseudo litteral »…). La sortie = **exactement** les 4 lignes.
+- `.hpp` : supprimer l'attribut inutile `bool IsAChar;` (il n'y a jamais d'objet) et l'enum `validate` s'il ne sert plus.
+- `.cpp` : remplacer `<ctype.h>` par `<cctype>` (pour `isprint`) et enlever `<stdio.h>` (pas de `printf` !).
+- Dans `isChar` : `str.length() == 1` est en trop dans le dernier `else if` (déjà garanti par le test d'avant).
+- `UNKNOW` → `UNKNOWN` (orthographe anglaise).
 - `main` : `return 1` en cas d'erreur.
   Le sujet dit : « chaque message va sur la sortie standard, sauf indication contraire ».
   `std::cerr` pour une erreur d'usage est courant et accepté, mais sache l'expliquer.
-- Enlever les messages de debug de `isChar` avant de rendre (ex : « char : … »).
-  La sortie doit être **exactement** les 4 lignes.
-- Makefile : ajouter `utils/utils.cpp` dans `SRCS` si j'utilise `endofline`.
 
 ### Ensuite
-- Étape 2 : les 6 mots spéciaux. Je propose mon pseudo-code d'abord.
+- Étape 3 : caractère interdit → erreur. Je propose mon pseudo-code d'abord.
+- Étape 4 : `strtod` + le reste → `INT` / `FLOAT` / `DOUBLE` / erreur.
+- Étapes 5-6 : `static_cast` vers les 3 autres types, puis affichage des 4 lignes.
 
 ---
 

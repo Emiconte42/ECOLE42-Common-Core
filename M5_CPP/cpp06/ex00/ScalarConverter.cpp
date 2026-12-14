@@ -1,5 +1,16 @@
-#include "ScalarConverter.hpp"
 #include "utils/utils.hpp"
+#include "ScalarConverter.hpp"
+#include <ctype.h>
+#include <stdio.h>
+
+enum e_type
+{
+	UNKNOW,
+	CHAR,
+	INT,
+	FLOAT,
+	DOUBLE,
+};
 
 ScalarConverter::ScalarConverter()
 {
@@ -28,25 +39,41 @@ ScalarConverter::~ScalarConverter()
 		std::cout << "ScalarConverter : Destructor called" << std::endl;
 }
 
-static int	isChar(std::string const &str) // faire du booleen
+static bool	isChar(std::string const &str) // est ce un char ? oui / non
 {
-	if (str.length() != 1)
-	{
-		std::cerr << "isChar : length is too long" << std::endl;
-		return (ERROR);
-	}
-	if ((str >= "A" && str <= "Z") || str >= "a" || str <= "z")
-	{
-		std::cout << "char : " << str << std::endl;
-		return (SUCCESS);
-	}
-	return (SUCCESS);
+	if (str[0] >= '0' && str[0] <= '9') // est ce un chiffre ? oui / non
+		return(false);
+	else if (str.length() != 1) // est ce que le char n'est pas seul ? oui / non
+		return(false);
+	else if (str.length() == 1 && isprint(str[0])) // est ce que le char est seul et le char est imprimable? oui / non
+		return (true);
+	return (false); // c'est aucun tu return false
+}
+
+static e_type	isPseudoLiterals(std::string const &str) // est ce un pseudo litterals ? oui / non
+{
+	if (str == "nan" || str == "+inf" || str == "-inf")
+		return (DOUBLE);
+	if (str == "nanf" || str == "+inff" || str == "-inff")
+		return (FLOAT);
+	return (UNKNOW); // c'est aucun tu return false
 }
 
 void ScalarConverter::convert(std::string const &str)
 {
-	if (isChar(str) == ERROR)
+	e_type type = UNKNOW;
+
+	if (str.empty())
+	{
+		std::cerr << RED << "Error : empty string." << endofline;
 		return;
-	(void) str;
-	std::cout << "TEST" << std::endl;
+	}
+	if (isChar(str) == true)
+		type = CHAR;
+	if (isPseudoLiterals(str) == UNKNOW)
+		std::cout << "ce n'est pas un pseudo litteral" << std::endl;
+	else
+		std::cout << "c'est un pseudo litteral" << std::endl;
+	std::cout << "enum type : " << type << std::endl;
+	return;
 }

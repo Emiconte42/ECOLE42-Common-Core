@@ -16,3 +16,6 @@ M4_CPP/ex03/materia
 # Secrets
 .env
 .env.*
+
+# Exécutables Windows
+*.exe
