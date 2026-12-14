@@ -88,6 +88,19 @@ Fichiers à côté :
 - Quand j'écris « tu comprends ? » : dire en une phrase ce qu'il a compris, demander si c'est bien ça, et attendre.
 - Si je dis « je ne comprends pas » : réexpliquer **plus simplement**, avec une autre analogie. Pas plus long.
 
+### Vérifier que j'ai compris, sans être trop strict
+- Un code qui marche ne prouve pas que j'ai compris. Avant de passer à la suite, vérifier avec **une** petite question ou un test dans ma tête.
+- **Mais** : si je dis « on passe à la suite », c'est que j'ai compris. On avance, sans re-vérifier.
+- Si je dis « montre-moi » : montrer le mécanisme sur un **exemple à part** (comme `direBonjour` ou `trierFruit`), puis un **texte à trous** pour mon code. C'est très bien comme ça.
+
+### Comment je pense (à mettre à jour au fil des sessions)
+- J'apprends mieux avec un **exemple parallèle** (un autre sujet), puis un **texte à trous** pour mon code.
+- Je bloque plus souvent sur la **syntaxe** (déclarer ou changer une variable, où placer une ligne) que sur la logique.
+- Je pose souvent des questions **en avance** (parsing général, `strtod`…). Répondre, puis me redonner clairement où on en est.
+- Si on enchaîne trop de sujets, je me perds → j'ai besoin de la **carte des étapes** (où on est, ce qu'on modifie, la suite).
+- J'ai souvent le bon réflexe en pensant à ce que je connais déjà en C (`ft_atoi`, comparer lettre par lettre). Partir de là pour montrer l'outil C++.
+- Quand j'écris « ça marche pas » sans détail : lire mon code et compiler, plutôt que de me demander l'erreur.
+
 ## 5. Ce que Claude ne doit PAS faire ❌
 
 - Me donner le code de l'exercice.
