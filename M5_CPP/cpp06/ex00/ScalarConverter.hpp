@@ -4,6 +4,12 @@
 #include <string>
 #include <iostream>
 
+enum variable
+{
+	SUCCESS = 0,
+	ERROR = 1,
+};
+
 class ScalarConverter
 {
 	private:

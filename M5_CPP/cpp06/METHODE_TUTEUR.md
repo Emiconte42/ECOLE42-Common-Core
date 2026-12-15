@@ -83,6 +83,8 @@ Fichiers à côté :
 
 - Lire et compiler mon code avant de répondre.
 - Contester mes idées si elles sont mauvaises, et dire pourquoi.
+- **Avant chaque exercice** : comparer 2 ou 3 méthodes et proposer la plus simple à lire et à expliquer (voir section 11).
+- Remettre en question la méthode écrite ici si une plus simple existe.
 - Signaler ce qui serait refusé en évaluation (checklist de la section 9).
 - Si je pose une question en cours de route : répondre, puis reprendre **exactement** où on en était.
 - Quand j'écris « tu comprends ? » : dire en une phrase ce qu'il a compris, demander si c'est bien ça, et attendre.
@@ -125,81 +127,86 @@ Fichiers à côté :
 
 ---
 
-## 7. Méthode choisie pour ex00 (méthode B)
+## 7. Méthode choisie pour ex00 (tout dans un seul déroulé)
+
+Adoptée le 15/12/2026. Elle remplace la méthode B, archivée en section 11.
+Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul affichage** à la fin.
 
 `convert(texte)` :
 
-1. 1 caractère et pas un chiffre → **char**
-2. Un des 6 mots spéciaux (`nan`, `+inf`, `-inf`, `nanf`, `+inff`, `-inff`) → float ou double spécial
-3. Caractère interdit (autre que chiffres, `.`, `+`, `-`, `f` final) → **erreur**
-4. `std::strtod`, puis regarder ce qui reste après le nombre :
-   - rien + pas de `.` → **int**
-   - rien + un `.` → **double**
-   - juste `"f"` → **float**
-   - autre → **erreur**
+1. **Texte vide** → erreur, `return`.
+2. **Mots spéciaux** → afficher tout de suite les 4 lignes, `return`.
+   (`nan` / `nanf`, `+inf` / `+inff`, `-inf` / `-inff`)
+3. Déclarer les 4 variables : `char c`, `int i`, `float f`, `double d`.
+4. **Longueur 1** :
+   - pas un chiffre (`a`) → `c = str[0]`, puis `static_cast` vers les 3 autres ;
+   - un chiffre (`7`) → `strtod`, puis `static_cast` vers les 3 autres.
+5. **Longueur > 1** : `char *end`, puis `strtod`. Regarder ce qui reste :
+   - rien, ou **exactement** `"f"` → valide ;
+   - autre chose → erreur, `return`.
+6. **Limites**, testées sur le `double` **avant** le cast :
+   - hors de l'int (`INT_MIN` / `INT_MAX`) → `int: impossible` ;
+   - hors du char → `char: impossible` ;
+   - char non affichable (`isprint`) → `Non displayable`.
+7. **Affichage** des 4 lignes, avec `std::fixed` et `std::setprecision` (header `<iomanip>`).
 
-Ensuite :
-- transformer dans le vrai type ;
-- `static_cast` vers les 3 autres ;
-- afficher les 4 lignes :
-  - char : `'x'` / `Non displayable` / `impossible`
-  - int : `impossible` si débordement ou nan
-  - float / double : toujours `.0` si entier ; `nanf`, `+inff`…
+### Pièges à surveiller
+- `42ff` doit être refusé : après le `f`, il ne doit plus rien y avoir.
+- `strtod` accepte aussi `0x2A`, `inf`, `1e5` et les espaces devant : à refuser.
+- La grille demande de partir du **vrai type**, puis de caster vers les 3 autres.
+  Si `42` passe par un `double`, un évaluateur strict peut tiquer.
+  → À régler à l'étape 5, en regardant s'il y a un `f` à la fin ou un `.`.
 
 ---
 
-## 8. Où j'en suis (14/12/2026, fin de journée)
+## 8. Où j'en suis (15/12/2026)
 
 ### Fait ✅
 - `ScalarConverter.hpp` : constructeurs `private`, seul `convert` en `public`.
-- Makefile : `NAME = convert`, `utils/utils.cpp` ajouté dans `SRCS`
-  (ça a réglé l'erreur du linker `undefined reference to endofline` : le `.hpp` = le menu, le `.cpp` = la cuisine).
-- **Étape 0** : texte vide → `str.empty()` en haut de `convert`, message d'erreur + `return;`.
-  (`./convert ""` donne `argc == 2` : une enveloppe vide reste une enveloppe.)
-- **Étape 1** : `isChar` renvoie un `bool`, sans aucun affichage (c'est un trieur, pas un afficheur).
-  Testé : `a` et `*` → oui ; `42`, `7`, `ab` → non.
-- **Étape 2** : `isPseudoLiterals` renvoie un `e_type` :
-  `nan`, `+inf`, `-inf` → `DOUBLE` ; `nanf`, `+inff`, `-inff` → `FLOAT` ; sinon `UNKNOW`.
-  Comparaison de mots entiers avec `==` (pas lettre par lettre, sinon `"nanxyz"` passerait).
-- **Enum `e_type`** en haut du `.cpp`. Pas de `static` devant un enum : c'est un modèle, pas une chose.
-  `UNKNOW` = 0, `CHAR` = 1, `INT` = 2, `FLOAT` = 3, `DOUBLE` = 4.
-- Dans `convert` : variable « post-it » `e_type type = UNKNOW;` déclarée en haut,
-  puis `type = CHAR;` si `isChar` dit oui. Affichage de debug de `type` à la fin.
+- Makefile : `NAME = convert`, `utils/utils.cpp` dans `SRCS`.
+- **Étape 1** : texte vide (`str.empty()`, message, `return;`). Test : `./convert ""`.
+- **Étape 2** : les mots spéciaux, dans une fonction à part `PseudoLiterals` (affiche les 4 lignes, renvoie `SUCCESS`).
+  Testé : les 6 mots du sujet. `inf` et `inff` sans signe sont aussi acceptés (mon choix).
+- **Étape 3** : les 4 variables `c`, `i`, `f`, `d`.
+- **Étape 4, un seul chiffre** : `strtod`, puis `static_cast` depuis `d`. Testé : `0` et `7` → 4 lignes justes.
 
-### Compris en route 💡
-- Dans `convert` (fonction `void`), `return (CHAR);` est impossible, et un `return` arrêterait tout.
-  → On **range** la réponse dans une variable, on ne la renvoie pas.
-- Une variable déclarée dans un `if` meurt à la fin du `if` → il faut la déclarer avant.
-- `e_type type = ...;` **crée** la variable ; `type = ...;` **change** sa valeur.
-- `CHAR` est une valeur, pas une fonction : on n'écrit pas `CHAR(str)`.
-- Comparer un enum avec `false`, c'est le comparer avec la case n°0. Toujours comparer un enum avec ses propres cases.
-- `set but not used` = on écrit dans une variable sans jamais la lire (`-Werror` en fait une erreur).
-- `std::strtod` (pour l'étape 4, déjà vu) : `std::strtod(str.c_str(), &fin)`, header `<cstdlib>`.
-  `fin` pointe sur ce qui reste : `"42"` → `""`, `"4.2f"` → `"f"`, `"abc"` → `"abc"`.
-- Un « parsing général » au début de `convert` refuserait `a` → le filtre des caractères interdits vient **après** le char et les mots spéciaux (étape 3).
-
-### En cours 🔧 — ranger la réponse de `isPseudoLiterals` dans `type`
-- Aujourd'hui, `./convert nan` affiche `0` : la réponse `DOUBLE` est comparée puis **jetée**.
-- À faire :
-  1. Remplacer le bloc `if (isPseudoLiterals(str) == UNKNOW) ... else ...` par un rangement direct dans `type`.
-  2. Ne poser la question **que si** `type` vaut encore `UNKNOW`.
-- Tests attendus : `nan` → 4, `nanf` → 3, `a` → 1, `abc` → 0.
-- `./convert 2` → 0 est **normal** pour l'instant (la détection des int, c'est l'étape 4).
-
-### Petits rappels / nettoyage avant le rendu
-- Enlever tous les messages de debug (`enum type : …`, « pseudo litteral »…). La sortie = **exactement** les 4 lignes.
-- `.hpp` : supprimer l'attribut inutile `bool IsAChar;` (il n'y a jamais d'objet) et l'enum `validate` s'il ne sert plus.
-- `.cpp` : remplacer `<ctype.h>` par `<cctype>` (pour `isprint`) et enlever `<stdio.h>` (pas de `printf` !).
-- Dans `isChar` : `str.length() == 1` est en trop dans le dernier `else if` (déjà garanti par le test d'avant).
-- `UNKNOW` → `UNKNOWN` (orthographe anglaise).
-- `main` : `return 1` en cas d'erreur.
-  Le sujet dit : « chaque message va sur la sortie standard, sauf indication contraire ».
-  `std::cerr` pour une erreur d'usage est courant et accepté, mais sache l'expliquer.
+### En cours 🔧 — étape 4 : un seul caractère, pas un chiffre (`a`, `*`)
+- Aujourd'hui, `./convert a` n'affiche que « TEST FIN » : le bloc a été remplacé par celui des chiffres.
+- À faire : le remettre en `else if`, avec `!isdigit(str[0])`. Je l'avais déjà réussi :
+  `c = str[0]`, puis `static_cast` vers les 3 autres.
+- Tests attendus : `a` → `'a'` / 97 / 97.0f / 97.0 ; `*` → `'*'` / 42 / 42.0f / 42.0.
 
 ### Ensuite
-- Étape 3 : caractère interdit → erreur. Je propose mon pseudo-code d'abord.
-- Étape 4 : `strtod` + le reste → `INT` / `FLOAT` / `DOUBLE` / erreur.
-- Étapes 5-6 : `static_cast` vers les 3 autres types, puis affichage des 4 lignes.
+- Étape 5 : longueur > 1, `strtod` avec `&end`, et regarder ce qui reste.
+- Étape 6 : les limites, testées sur `d` avant le cast, et `isprint`.
+- Étape 7 : **un seul** affichage, sorti des `if` et placé à la fin.
+  - Guillemets simples autour du char : `char: 'a'`.
+  - Le `".0f"` collé à la main donnerait `4.2.0f` pour `4.2` → utiliser `std::fixed`.
+  - Le « Non displayable » écrit en dur pour les chiffres sera remplacé par le test `isprint`.
+
+### Compris en route 💡
+- `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
+- Une variable déclarée dans un `if` meurt à la fin du `if` → la déclarer avant.
+- `int i = 0;` **crée** la variable ; `i = 5;` **change** sa valeur.
+- Deux variables du même nom dans deux fonctions = deux post-it différents. Seul le `return` fait passer la réponse.
+- `==` compare des mots entiers.
+- `set but not used` = on écrit dans une variable sans jamais la lire.
+- `undefined reference` = le linker ne trouve pas le code (le `.hpp` = le menu, le `.cpp` = la cuisine).
+- `std::strtod(str.c_str(), &end)`, header `<cstdlib>`. `end` pointe sur ce qui reste :
+  `"42"` → `""`, `"4.2f"` → `"f"`, `"abc"` → `"abc"`.
+- `isdigit` / `isprint` (header `<cctype>`) prennent **un caractère**, pas une string : `isdigit(str[0])`.
+  Une boîte avec un seul chocolat reste une boîte.
+- `static_cast<double>(x)` se lit « convertis `x` en double ».
+- Le caractère `'7'` n'est pas le nombre 7 : son code ASCII est 55. `strtod` lit le texte et donne le vrai nombre.
+
+### Nettoyage avant le rendu
+- `unsigned char c` → `char c` (le sujet parle de `char`), et enlever `(void) c;` quand `c` sera affiché.
+- Enlever l'ancien code en commentaire en bas du `.cpp`.
+- Enlever l'enum `e_type`, `isPseudoLiterals` et `isChar` s'ils ne servent plus.
+- Enlever les messages de debug. La sortie = **exactement** les 4 lignes.
+- `.hpp` : supprimer l'attribut inutile `bool IsAChar;`.
+- `.cpp` : remplacer `<ctype.h>` par `<cctype>` et enlever `<stdio.h>`.
+- `main` : `return 1` en cas d'erreur. `std::cerr` pour une erreur d'usage est accepté, mais sache l'expliquer.
 
 ---
 
@@ -273,3 +280,27 @@ Claude coche cette liste avec moi avant chaque rendu.
 - Jamais `git push --force` sans sauvegarde et validation.
 - Si la version GitHub est mauvaise et que je veux garder celle du PC :
   `git merge -s ours origin/main` puis `git push` (garde mes fichiers, sans forcer).
+
+---
+
+## 11. Archive : l'ancienne méthode B (à ne pas refaire) 🗄️
+
+Gardée comme leçon pour les prochains sujets.
+
+**Ce qu'elle faisait :** une fonction par type (`isChar`, `isPseudoLiterals`…), un enum `e_type` pour noter le type trouvé,
+un filtre des caractères interdits, puis `strtod`. Ensuite, il fallait encore convertir et afficher **selon le type**.
+
+**Pourquoi on l'a abandonnée :**
+- Elle pouvait marcher, mais elle était trop lourde pour ce sujet.
+- Elle menait à 4 cas séparés à la fin, un par type.
+- Elle ajoutait des notions (enum, variable « post-it ») dont l'exercice n'avait pas besoin.
+- Après 2 étapes, le programme n'affichait encore aucune des 4 lignes demandées.
+- Elle était plus dure à expliquer en soutenance.
+
+**L'erreur de Claude :** il a suivi la méthode écrite sans la remettre en question ni proposer plus simple.
+
+**La leçon, avant de coder un nouvel exercice :**
+1. Comparer 2 ou 3 façons de faire, en quelques lignes chacune.
+2. Choisir la plus simple à lire **et** à expliquer, qui respecte le sujet.
+3. Se demander : « Est-ce que les cas peuvent se rejoindre dans un seul chemin ? »
+4. Si le code devient lourd en route, s'arrêter et chercher plus simple.
