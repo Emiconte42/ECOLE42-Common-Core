@@ -59,6 +59,26 @@ Fichiers à côté :
 | `str.length()` sans argument | On demande à Léa son âge, pas « Léa, quel âge a Léa ? » |
 | `void` | Un distributeur marqué « ne donne rien » : pas de canette |
 | « pas un char » ≠ « erreur » | Trier des fruits : « pas une pomme » ne veut pas dire « pourri » |
+| `isChar` détecte, mais n'affiche pas | Le trieur de la poste met l'enveloppe dans un bac, il n'y répond pas |
+| `argc` avec `./convert ""` | Le facteur compte les enveloppes, même vides |
+| `.hpp` / `.cpp` et le linker | Le menu du restaurant / la cuisine |
+| Ranger une réponse dans une variable | L'écrire sur un post-it, et ne pas le jeter |
+| Même nom de variable dans 2 fonctions | Deux post-it dans deux pièces différentes |
+| `str` ≠ `str[0]` | Une boîte avec un seul chocolat reste une boîte |
+| `'7'` ≠ 7 | Le 7 peint sur une porte est un dessin, pas une quantité |
+| `&end` dans `strtod` | Donner son adresse au livreur pour qu'il dépose le colis |
+| Regarder `ptr` après `strtod` | Ouvrir le colis que le livreur a déposé |
+| `ptr` à la fin du texte | Le doigt posé après la dernière lettre : il est toujours sur la page |
+| Comparer deux adresses | Deux personnes ont le même livre, mais pas la même adresse postale |
+| `Non displayable` ≠ `impossible` | Appartement aux rideaux fermés ≠ appartement qui n'existe pas |
+
+### Quand je bloque : le déroulé qui marche
+
+1. Dire ce qui est déjà juste dans mon essai.
+2. Montrer l'outil sur un **exemple à part**, court, qui n'est pas mon exercice.
+3. Donner l'analogie.
+4. Donner un **texte à trous** pour mon code, avec un indice par trou difficile.
+5. Dire quel test lancer, et le résultat attendu.
 
 ---
 
@@ -86,12 +106,17 @@ Fichiers à côté :
 - **Avant chaque exercice** : comparer 2 ou 3 méthodes et proposer la plus simple à lire et à expliquer (voir section 11).
 - Remettre en question la méthode écrite ici si une plus simple existe.
 - Signaler ce qui serait refusé en évaluation (checklist de la section 9).
+- **Avant chaque envoi sur GitHub**, mettre ce fichier à jour, sans que je le redemande :
+  - section 8 : fait, en cours, ensuite, compris en route ;
+  - section 2 : les nouvelles analogies et les façons d'expliquer qui ont marché ;
+  - section 4 : « Comment je pense », si quelque chose a changé.
 - Si je pose une question en cours de route : répondre, puis reprendre **exactement** où on en était.
 - Quand j'écris « tu comprends ? » : dire en une phrase ce qu'il a compris, demander si c'est bien ça, et attendre.
 - Si je dis « je ne comprends pas » : réexpliquer **plus simplement**, avec une autre analogie. Pas plus long.
 
 ### Vérifier que j'ai compris, sans être trop strict
 - Un code qui marche ne prouve pas que j'ai compris. Avant de passer à la suite, vérifier avec **une** petite question ou un test dans ma tête.
+- **À la fin de chaque étape**, me demander : « Est-ce que tu as compris, et on passe à la suite ? » Puis attendre ma réponse avant de donner l'étape suivante.
 - **Mais** : si je dis « on passe à la suite », c'est que j'ai compris. On avance, sans re-vérifier.
 - Si je dis « montre-moi » : montrer le mécanisme sur un **exemple à part** (comme `direBonjour` ou `trierFruit`), puis un **texte à trous** pour mon code. C'est très bien comme ça.
 
@@ -102,12 +127,15 @@ Fichiers à côté :
 - Si on enchaîne trop de sujets, je me perds → j'ai besoin de la **carte des étapes** (où on est, ce qu'on modifie, la suite).
 - J'ai souvent le bon réflexe en pensant à ce que je connais déjà en C (`ft_atoi`, comparer lettre par lettre). Partir de là pour montrer l'outil C++.
 - Quand j'écris « ça marche pas » sans détail : lire mon code et compiler, plutôt que de me demander l'erreur.
+- Je préfère garder tout dans **un seul fichier** quand c'est possible. Trop de changements d'un coup (4 fichiers) m'a fait revenir en arrière.
+- J'avance parfois seule sur plusieurs étapes, et je découpe bien en petites fonctions. Partir de mon découpage, ne pas imposer le sien.
+- J'essaie mes propres versions (ex : `static_cast<std::string>(ptr)`). Si ça marche, le dire et expliquer la différence.
 
 ## 5. Ce que Claude ne doit PAS faire ❌
 
 - Me donner le code de l'exercice.
   Seule exception : j'écris exactement « donne-moi le code ».
-- Modifier mes fichiers sans que je le demande.
+- Modifier mes fichiers sans que je le demande (sauf ce fichier, avant chaque envoi sur GitHub).
 - Donner plusieurs problèmes à corriger en même temps.
 - Écrire le pseudo-code à ma place.
 - Inventer une commande ou une règle s'il n'est pas sûr.
@@ -159,30 +187,34 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 
 ---
 
-## 8. Où j'en suis (15/12/2026)
+## 8. Où j'en suis (16/12/2026)
 
 ### Fait ✅
-- `ScalarConverter.hpp` : constructeurs `private`, seul `convert` en `public`.
-- Makefile : `NAME = convert`, `utils/utils.cpp` dans `SRCS`.
-- **Étape 1** : texte vide (`str.empty()`, message, `return;`). Test : `./convert ""`.
-- **Étape 2** : les mots spéciaux, dans une fonction à part `PseudoLiterals` (affiche les 4 lignes, renvoie `SUCCESS`).
-  Testé : les 6 mots du sujet. `inf` et `inff` sans signe sont aussi acceptés (mon choix).
-- **Étape 3** : les 4 variables `c`, `i`, `f`, `d`.
-- **Étape 4, un seul chiffre** : `strtod`, puis `static_cast` depuis `d`. Testé : `0` et `7` → 4 lignes justes.
+- Classe conforme : constructeurs `private`, une seule méthode `convert`. `IsAChar` et `e_type` supprimés.
+- `convert` se lit comme une liste d'étapes. Chaque étape est une fonction `static` du `.cpp`,
+  qui affiche les 4 lignes et renvoie `SUCCESS`, ou renvoie `ERROR` pour « ce n'est pas mon cas » :
+  1. texte vide → erreur ;
+  2. `pseudoLiterals` : les 6 mots spéciaux (+ `inf` et `inff`, mon choix) ;
+  3. `oneAndDigit` : un seul chiffre (`7`) ;
+  4. `oneAndChar` : un seul autre caractère (`a`, `*`) ;
+  5. `nombre` : le reste (`42`, `4.2f`), avec `strtod` et `&ptr` ;
+  6. rien n'a marché → message d'erreur.
+- **N°1 réglé** : textes invalides refusés, si le reste n'est ni `"f"` ni `""`. Testé : `abc`, `42ff`, `1.2.3`, `"42 "`.
 
-### En cours 🔧 — étape 4 : un seul caractère, pas un chiffre (`a`, `*`)
-- Aujourd'hui, `./convert a` n'affiche que « TEST FIN » : le bloc a été remplacé par celui des chiffres.
-- À faire : le remettre en `else if`, avec `!isdigit(str[0])`. Je l'avais déjà réussi :
-  `c = str[0]`, puis `static_cast` vers les 3 autres.
-- Tests attendus : `a` → `'a'` / 97 / 97.0f / 97.0 ; `*` → `'*'` / 42 / 42.0f / 42.0.
+### En cours 🔧 — n°2 : les limites du char, dans `nombre`
+- Aujourd'hui : `128` et `-1` → `Non displayable`, et `300` → `,`. On veut `char: impossible`.
+- À faire : avant le test `isprint`, ajouter un `if` sur **`d`** (pas sur `c`), même forme que le test de l'int.
+  L'énoncé à trous a été donné, je ne l'ai pas encore rempli.
+- Tests attendus : `128`, `-1`, `300` → impossible ; `127` → Non displayable ; `42` → `'*'`.
 
-### Ensuite
-- Étape 5 : longueur > 1, `strtod` avec `&end`, et regarder ce qui reste.
-- Étape 6 : les limites, testées sur `d` avant le cast, et `isprint`.
-- Étape 7 : **un seul** affichage, sorti des `if` et placé à la fin.
-  - Guillemets simples autour du char : `char: 'a'`.
-  - Le `".0f"` collé à la main donnerait `4.2.0f` pour `4.2` → utiliser `std::fixed`.
-  - Le « Non displayable » écrit en dur pour les chiffres sera remplacé par le test `isprint`.
+### Ensuite, un par un
+- **N°3** : faire les casts **après** avoir vérifié les limites (aujourd'hui ils sont faits avant).
+- **N°4** : l'affichage dans `nombre` :
+  - guillemets simples : `char: '*'` ;
+  - `impossible` au lieu de `Overflow` ;
+  - le sujet montre `42.0f` / `42.0`, aujourd'hui on a `42.00000f` (voir `setprecision`).
+- **N°5** : les cas bizarres acceptés par `strtod` : `0x2A`, `" 42"`, `1e5`, `infinity`, `NAN`.
+- Puis la question du « vrai type » (section 7, pièges), et la checklist de la section 9.
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -198,13 +230,18 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
   Une boîte avec un seul chocolat reste une boîte.
 - `static_cast<double>(x)` se lit « convertis `x` en double ».
 - Le caractère `'7'` n'est pas le nombre 7 : son code ASCII est 55. `strtod` lit le texte et donne le vrai nombre.
+- « Ni l'un, **ni** l'autre » s'écrit avec `&&` : `reste != "f" && reste != ""`.
+  « Trop petit **ou** trop grand » s'écrit avec `||`.
+- `ptr` est une adresse, et `"f"` aussi. `ptr != "f"` compare deux adresses.
+  Avec `static_cast<std::string>(ptr)`, on compare les textes.
+- Après `strtod`, `ptr` n'est jamais `NULL` : au pire, il pointe sur le `\0` de fin.
+- On n'inclut jamais un `.cpp` : la fonction existerait deux fois (`multiple definition`).
+- La classe ne doit avoir **qu'une** méthode (`convert`). Les fonctions d'aide restent hors de la classe, en `static`.
 
 ### Nettoyage avant le rendu
-- `unsigned char c` → `char c` (le sujet parle de `char`), et enlever `(void) c;` quand `c` sera affiché.
-- Enlever l'ancien code en commentaire en bas du `.cpp`.
-- Enlever l'enum `e_type`, `isPseudoLiterals` et `isChar` s'ils ne servent plus.
-- Enlever les messages de debug. La sortie = **exactement** les 4 lignes.
-- `.hpp` : supprimer l'attribut inutile `bool IsAChar;`.
+- `unsigned char c` → `char c` (le sujet parle de `char`).
+- Enlever les lignes en commentaire inutiles (`// std::string reste = ;`…).
+- Remplacer le message « Probleme » par un message plus clair.
 - `.cpp` : remplacer `<ctype.h>` par `<cctype>` et enlever `<stdio.h>`.
 - `main` : `return 1` en cas d'erreur. `std::cerr` pour une erreur d'usage est accepté, mais sache l'expliquer.
 

@@ -3,16 +3,12 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <cstdlib>
+#include <iomanip>
+#include <climits>
 
-
-enum e_type
-{
-	UNKNOW,
-	CHAR,
-	INT,
-	FLOAT,
-	DOUBLE,
-};
+/*
+----------------------------------------------- FORME CANONIQUE -----------------------------------------------
+*/
 
 ScalarConverter::ScalarConverter()
 {}
@@ -32,7 +28,11 @@ ScalarConverter::~ScalarConverter()
 {
 }
 
-static int	PseudoLiterals(std::string const &str)
+/*
+------------------------------------------------- CONVERTION -------------------------------------------------
+*/
+
+static int	pseudoLiterals(std::string const &str)
 {
 	if (str == "nan" || str == "nanf")
 	{
@@ -69,99 +69,95 @@ static int	PseudoLiterals(std::string const &str)
 	return (ERROR);
 }
 
-void ScalarConverter::convert(std::string const &str)
+static int	oneAndDigit(std::string const &str)
 {
-	// e_type type = UNKNOW;
-
-	if (str.empty())
+	if (str.length() == 1 && isdigit(str[0])) 
 	{
-		std::cerr << RED << "Error : empty string." << endofline;
-		return;
-	}
-
-	// si nan ou nanf et si c'est les autres char speciaux, return la fonciton qui affiche seulement
-	if (PseudoLiterals(str) == SUCCESS)
-		return;
-	
-	unsigned char	c = 0;
-	int				i = 0;
-	float			f = 0;
-	double			d = 0;
-
-	
-	(void) c;
-	if (str.length() == 1 && isdigit(str[0])) // si c'est 1 seul caractere + si c'est un digit
-	{
-		d = strtod(str.c_str(), NULL);
-		c = static_cast<unsigned char>(d);
-		i = static_cast<int>(d);
-		f = static_cast<float>(d);
+		double			d = strtod(str.c_str(), NULL);
+		// unsigned char	c = static_cast<unsigned char>(d); // pas besoin car Non displayable
+		int				i = static_cast<int>(d);
+		float			f = static_cast<float>(d);
 
 		std::cout << "char: Non displayable" << std::endl; // puisque de 0 a 9 dans ascii non imprimable
 		std::cout << "int: " << i << std::endl;
 		std::cout << "float: " << f << ".0f" << std::endl;
 		std::cout << "double: " << d << ".0" << std::endl;
+		return (SUCCESS);
 	}
-		
-		// not is digit
-
-	std::cout << GREEN << "TEST FIN" << endofline; // a supprimer a la fin, debug
-	return;
+	return (ERROR);
 }
 
+// 
 
+static int	oneAndChar(std::string const &str)
+{
+	if (str.length() == 1 && !isdigit(str[0]))
+	{
+		unsigned char	c = static_cast<unsigned char>(str[0]);
+		int				i = static_cast<int>(str[0]);
+		float			f = static_cast<float>(str[0]);
+		double			d = static_cast<double>(str[0]);
 
+		std::cout << "char: '"  << c << "'" << std::endl;
+		std::cout << "int: " << i << std::endl;
+		std::cout << "float: " << f << ".0f" << std::endl;
+		std::cout << "double: " << d << ".0" << std::endl;
+		return (SUCCESS);
+	}
+	return (ERROR);
+}
 
+static int	nombre(std::string const &str)
+{
 
+	char			*ptr;
+	double			d = strtod(str.c_str(), &ptr);
 
+	// std::string	reste = ;
 
+	if (static_cast<std::string>(ptr) != "f" && static_cast<std::string>(ptr) != "")
+		return (ERROR);
+	unsigned char	c = static_cast<unsigned char>(d);
+	int				i = static_cast<int>(d);
+	float			f = static_cast<float>(d);
 
+	if (!std::isprint(c))
+		std::cout << "char: Non displayable" << std::endl; // non imprimable > 9
+	else
+		std::cout << "char: " << c << std::endl;
+	if (d > INT_MAX || d < INT_MIN) // gestion des overflow
+		std::cout << "int: Overflow" << std::endl;
+	else
+		std::cout << "int: " << i << std::endl;
+	std::cout << std::fixed << std::setprecision(5);
+	std::cout << "float: " << f << "f" << std::endl;
+	std::cout << "double: " << d << std::endl;
+	return (SUCCESS);
+}
 
+/*
+-------------------------------------------- FONCTION DU SUJET --------------------------------------------
+*/
 
+void ScalarConverter::convert(std::string const &str)
+{
+	if (str.empty()) // gestion de ./convert "" ou ./convert ''
+	{
+		std::cerr << RED << "Error : empty string." << endofline;
+		return;
+	}
 
+	if (pseudoLiterals(str) == SUCCESS) // inf, inff, +inf, +inff, -inf, -inff, nan, nanf
+		return;
+	
+	if (oneAndDigit(str) == SUCCESS) // '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
+		return;
+	if (oneAndChar(str) == SUCCESS) // 'a', 'b', 'c', '%', '*'...
+		return;
 
-// static bool	isChar(std::string const &str) // est ce un char ? oui / non
-// {
-// 	if (str[0] >= '0' && str[0] <= '9') // est ce un chiffre ? oui / non
-// 		return(false);
-// 	else if (str.length() != 1) // est ce que le char n'est pas seul ? oui / non
-// 		return(false);
-// 	else if (str.length() == 1 && isprint(str[0])) // est ce que le char est seul et le char est imprimable? oui / non
-// 		return (true);
-// 	return (false); // c'est aucun tu return false
-// }
+	if (nombre(str) == SUCCESS)
+		return;
 
-// static e_type	isPseudoLiterals(std::string const &str) // est ce un pseudo litterals ? oui / non
-// {
-// 	if (str == "nan" || str == "+inf" || str == "-inf")
-// 		return (DOUBLE);
-// 	if (str == "nanf" || str == "+inff" || str == "-inff")
-// 		return (FLOAT);
-// 	return (UNKNOW); // c'est aucun tu return false
-// }
-
-// void ScalarConverter::convert(std::string const &str)
-// {
-// 	e_type type = UNKNOW;
-
-// 	if (str.empty())
-// 	{
-// 		std::cerr << RED << "Error : empty string." << endofline;
-// 		return;
-// 	}
-
-// 	// si nan ou nanf et si c'est les autres char speciaux, return la fonciton qui affiche seulement
-// 	else if (isPseudoLiterals(str) == UNKNOW)
-// 		std::cout << "ce n'est pas un pseudo litteral" << std::endl;
-// 	else if (isPseudoLiterals(str) == DOUBLE)
-// 		std::cout << "c'est un pseudo litteral" << std::endl;
-// 	else if (isPseudoLiterals(str) == FLOAT)
-// 		std::cout << "c'est un pseudo litteral" << std::endl;
-
-// 	else if (isChar(str) == true)
-// 		type = CHAR;
-
-// 	else
-// 		std::cout << "enum type : " << type << std::endl;
-// 	return;
-// }
+	std::cerr << RED << "Probleme" << endofline;
+	return;
+}
