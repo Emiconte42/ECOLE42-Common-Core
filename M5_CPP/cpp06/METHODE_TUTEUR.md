@@ -145,6 +145,7 @@ Fichiers à côté :
 - Me donner le code de l'exercice.
   Seule exception : j'écris exactement « donne-moi le code ».
 - Modifier mes fichiers sans que je le demande (sauf ce fichier, avant chaque envoi sur GitHub).
+- Créer un fichier sans me demander, même un exemple dans un dossier temporaire. Toujours demander avant.
 - Donner plusieurs problèmes à corriger en même temps.
 - Écrire le pseudo-code à ma place.
 - Inventer une commande ou une règle s'il n'est pas sûr.
@@ -226,6 +227,10 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 - **`impossible` ≠ `Non displayable`** : le numéro n'existe pas dans la table ASCII (0 à 127) ≠ il existe mais ne s'affiche pas.
 
 ### Ensuite
+- **ex01 : commencé par moi** (`Serializer.hpp`, `Serializer.cpp`, `main.cpp`, Makefile), pas encore relu par Claude.
+  On a vu ce qu'est `reinterpret_cast` : on change l'étiquette du carton sans l'ouvrir.
+  Bonne étiquette → on retrouve les chaussures. Mauvaise étiquette → résultat absurde, et le compilateur ne dit rien.
+  Question en attente : as-tu compris pourquoi la mauvaise étiquette donne un résultat absurde sans avertissement ?
 - **ex01** (`Serializer`, `reinterpret_cast`). Avant de coder : Claude compare 2 ou 3 façons de faire et propose la plus simple (section 4).
 - Puis **ex02** (`dynamic_cast`).
 
