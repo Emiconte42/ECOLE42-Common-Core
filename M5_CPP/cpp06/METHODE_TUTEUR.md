@@ -71,6 +71,12 @@ Fichiers à côté :
 | `ptr` à la fin du texte | Le doigt posé après la dernière lettre : il est toujours sur la page |
 | Comparer deux adresses | Deux personnes ont le même livre, mais pas la même adresse postale |
 | `Non displayable` ≠ `impossible` | Appartement aux rideaux fermés ≠ appartement qui n'existe pas |
+| `std::fixed` / `setprecision` restent actifs | Un stylo rouge : tout est rouge jusqu'à ce qu'on change de stylo |
+| Caster avant de vérifier | Verser l'eau, puis regarder si le verre est assez grand |
+| `find_first_not_of` / boucle de filtre | Le vigile avec la liste des invités |
+| Un seul message par erreur | Le prof a écrit « faute » dans la marge, pas besoin de « copie fausse » en bas |
+| `char` / `unsigned char` | Deux immeubles de 256 appartements, l'un avec des sous-sols |
+| Le reste après le nombre | Une boîte de chaussures : seulement les chaussures, ou avec l'étiquette `f` |
 
 ### Quand je bloque : le déroulé qui marche
 
@@ -130,6 +136,9 @@ Fichiers à côté :
 - Je préfère garder tout dans **un seul fichier** quand c'est possible. Trop de changements d'un coup (4 fichiers) m'a fait revenir en arrière.
 - J'avance parfois seule sur plusieurs étapes, et je découpe bien en petites fonctions. Partir de mon découpage, ne pas imposer le sien.
 - J'essaie mes propres versions (ex : `static_cast<std::string>(ptr)`). Si ça marche, le dire et expliquer la différence.
+- Si ma version marche et que je la comprends, je préfère la garder. Une amélioration qui m'embrouille → la noter comme facultative, ne pas l'imposer.
+- Quand une solution paraît compliquée, je demande « y a-t-il plus simple ? ». Proposer alors la version la plus proche de ce que je connais en C.
+- Parfois je veux juste 1 ou 2 tests, pas une liste complète : demander, ou donner les 2 plus utiles.
 
 ## 5. Ce que Claude ne doit PAS faire ❌
 
@@ -187,34 +196,38 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 
 ---
 
-## 8. Où j'en suis (16/12/2026)
+## 8. Où j'en suis (17/12/2026)
 
-### Fait ✅
-- Classe conforme : constructeurs `private`, une seule méthode `convert`. `IsAChar` et `e_type` supprimés.
-- `convert` se lit comme une liste d'étapes. Chaque étape est une fonction `static` du `.cpp`,
-  qui affiche les 4 lignes et renvoie `SUCCESS`, ou renvoie `ERROR` pour « ce n'est pas mon cas » :
-  1. texte vide → erreur ;
+### ex00 : terminé ✅
+- Compile avec le Makefile (`-Wall -Wextra -Werror -std=c++98`), sans relink, sans fonction interdite.
+- `convert` se lit comme une liste d'étapes. Chaque étape est une fonction `static` du `.cpp` :
+  1. texte vide → `Error : empty string.` ;
   2. `pseudoLiterals` : les 6 mots spéciaux (+ `inf` et `inff`, mon choix) ;
   3. `oneAndDigit` : un seul chiffre (`7`) ;
   4. `oneAndChar` : un seul autre caractère (`a`, `*`) ;
-  5. `nombre` : le reste (`42`, `4.2f`), avec `strtod` et `&ptr` ;
-  6. rien n'a marché → message d'erreur.
-- **N°1 réglé** : textes invalides refusés, si le reste n'est ni `"f"` ni `""`. Testé : `abc`, `42ff`, `1.2.3`, `"42 "`.
+  5. `nombre` : les nombres (`42`, `-4.2f`, `.5`), découpé en
+     `hasValidChar` (filtre des caractères), `strtod` + test du reste, `printChar`, `printInt`, `printFloatAndDouble`.
+- Les vraies erreurs ont chacune **un** message, là où on les trouve :
+  `Error : invalid character.` (`0x2A`, `abc`, `" 42"`, `NAN`) et `Error : invalid format.` (`42ff`, `1.2.3`).
+  Les `ERROR` de `pseudoLiterals`, `oneAndDigit`, `oneAndChar` veulent dire « pas mon cas » : pas de message.
+- Testé le 17/12 : les 3 exemples du sujet (`0`, `nan`, `42.0f`), les limites du char (`127`, `128`, `-1`),
+  de l'int (`2147483647`, `2147483648`, `-2147483649`), les float, et toutes les erreurs.
 
-### En cours 🔧 — n°2 : les limites du char, dans `nombre`
-- Aujourd'hui : `128` et `-1` → `Non displayable`, et `300` → `,`. On veut `char: impossible`.
-- À faire : avant le test `isprint`, ajouter un `if` sur **`d`** (pas sur `c`), même forme que le test de l'int.
-  L'énoncé à trous a été donné, je ne l'ai pas encore rempli.
-- Tests attendus : `128`, `-1`, `300` → impossible ; `127` → Non displayable ; `42` → `'*'`.
+### À savoir dire en soutenance 🎤
+- **Pourquoi passer par un `double` ?** « `strtod` lit le nombre en `double`, le type le plus grand.
+  Il contient sans perte tous les int et tous les float. Puis je convertis avec `static_cast` vers les autres. »
+- **Les casts avant les tests (n°3, gardé tel quel)** : « Caster `1e50` en `int` est un comportement indéfini,
+  mais je n'utilise pas ce résultat : je vérifie `d` avant d'afficher. »
+  Amélioration facultative : mettre le cast **dans** le `else`.
+- **`unsigned char`** : « `isprint` exige une valeur positive (0 à 255) ».
+- **`2147483647` → `float: 2147483648.0f`** : un float n'a pas assez de chiffres, il arrondit. Ce n'est pas un bug.
+- **`std::fixed` + `setprecision(1)`** : un réglage de `std::cout`, actif jusqu'à ce qu'on le change.
+  `3.14159` s'affiche `3.1` : accepté (« pas trop strict sur l'affichage si l'esprit est respecté »).
+- **`impossible` ≠ `Non displayable`** : le numéro n'existe pas dans la table ASCII (0 à 127) ≠ il existe mais ne s'affiche pas.
 
-### Ensuite, un par un
-- **N°3** : faire les casts **après** avoir vérifié les limites (aujourd'hui ils sont faits avant).
-- **N°4** : l'affichage dans `nombre` :
-  - guillemets simples : `char: '*'` ;
-  - `impossible` au lieu de `Overflow` ;
-  - le sujet montre `42.0f` / `42.0`, aujourd'hui on a `42.00000f` (voir `setprecision`).
-- **N°5** : les cas bizarres acceptés par `strtod` : `0x2A`, `" 42"`, `1e5`, `infinity`, `NAN`.
-- Puis la question du « vrai type » (section 7, pièges), et la checklist de la section 9.
+### Ensuite
+- **ex01** (`Serializer`, `reinterpret_cast`). Avant de coder : Claude compare 2 ou 3 façons de faire et propose la plus simple (section 4).
+- Puis **ex02** (`dynamic_cast`).
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -237,13 +250,11 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 - Après `strtod`, `ptr` n'est jamais `NULL` : au pire, il pointe sur le `\0` de fin.
 - On n'inclut jamais un `.cpp` : la fonction existerait deux fois (`multiple definition`).
 - La classe ne doit avoir **qu'une** méthode (`convert`). Les fonctions d'aide restent hors de la classe, en `static`.
-
-### Nettoyage avant le rendu
-- `unsigned char c` → `char c` (le sujet parle de `char`).
-- Enlever les lignes en commentaire inutiles (`// std::string reste = ;`…).
-- Remplacer le message « Probleme » par un message plus clair.
-- `.cpp` : remplacer `<ctype.h>` par `<cctype>` et enlever `<stdio.h>`.
-- `main` : `return 1` en cas d'erreur. `std::cerr` pour une erreur d'usage est accepté, mais sache l'expliquer.
+- Le cast `static_cast<std::string>(ptr)` peut remplacer une variable `reste` : les deux versions marchent.
+- `std::cout.unsetf(std::ios::fixed)` et `std::setprecision(6)` remettent `std::cout` comme au départ.
+- `find_first_not_of` et une boucle `for` avec `isdigit` font la même chose. J'ai choisi la boucle, plus proche du C.
+- Regarder `ptr` **après** `strtod`, jamais avant : sinon il ne pointe sur rien de connu.
+- Un bon nom de fonction dit ce qu'elle fait : `has...` pour une vérification, `print...` pour un affichage.
 
 ---
 
@@ -253,17 +264,18 @@ Sources : `CPP06_sujet_FR.pdf` (v8.1) et `CPP06_evaluation_FR.pdf`.
 Claude coche cette liste avec moi avant chaque rendu.
 
 ### Note = 0 ou exercice non noté 💀
-- [ ] Compile avec `c++ -Wall -Wextra -Werror`, et aussi avec `-std=c++98`.
-- [ ] Le Makefile utilise `c++` **et** les 3 flags.
-- [ ] Makefile : mêmes règles qu'en C (`all`, `clean`, `fclean`, `re`, `$(NAME)`, pas de relink).
-- [ ] Aucune fonction **codée dans un header** (`.hpp` = seulement des déclarations).
-- [ ] Chaque header a ses **include guards** et inclut ce dont il a besoin.
+(Cases cochées le 17/12 pour ex00. À refaire pour ex01 et ex02.)
+- [x] Compile avec `c++ -Wall -Wextra -Werror`, et aussi avec `-std=c++98`.
+- [x] Le Makefile utilise `c++` **et** les 3 flags.
+- [x] Makefile : mêmes règles qu'en C (`all`, `clean`, `fclean`, `re`, `$(NAME)`, pas de relink).
+- [x] Aucune fonction **codée dans un header** (`.hpp` = seulement des déclarations).
+- [x] Chaque header a ses **include guards** et inclut ce dont il a besoin.
 
 ### Flag « Forbidden Function » 🚫
-- [ ] Pas de `printf`, `malloc`, `calloc`, `free`.
-- [ ] Pas de `using namespace`, pas de `friend` (-42).
-- [ ] Pas de C++11 : pas de `stoi`, `stod`, `strtof`, `nullptr`, `auto`…
-- [ ] Pas de containers STL (`vector`, `map`…), pas de `<algorithm>` (-42).
+- [x] Pas de `printf`, `malloc`, `calloc`, `free`.
+- [x] Pas de `using namespace`, pas de `friend` (-42).
+- [x] Pas de C++11 : pas de `stoi`, `stod`, `strtof`, `nullptr`, `auto`…
+- [x] Pas de containers STL (`vector`, `map`…), pas de `<algorithm>` (-42).
   `std::string` est autorisée.
 
 ### Règle du module : un cast précis pour chaque conversion
@@ -273,20 +285,20 @@ Claude coche cette liste avec moi avant chaque rendu.
 - ex02 → `dynamic_cast`.
 
 ### ex00 : ce que l'évaluateur vérifie
-- [ ] Classe `ScalarConverter` avec **constructeur privé** (pas instanciable).
-- [ ] Une seule méthode publique : `static void convert(...)`.
-- [ ] `static_cast` pour passer du vrai type aux 3 autres.
-- [ ] Le programme marche. Tests du sujet à refaire :
+- [x] Classe `ScalarConverter` avec **constructeur privé** (pas instanciable).
+- [x] Une seule méthode publique : `static void convert(...)`.
+- [x] `static_cast` pour passer du vrai type aux 3 autres.
+- [x] Le programme marche. Tests du sujet à refaire :
 
   ```
   ./convert 0       →  char: Non displayable / int: 0 / float: 0.0f / double: 0.0
   ./convert nan     →  char: impossible / int: impossible / float: nanf / double: nan
   ./convert 42.0f   →  char: '*' / int: 42 / float: 42.0f / double: 42.0
   ```
-- [ ] Mes tests à moi : `a`, `*`, `-42`, `4.2`, `4.2f`, `+inf`, `-inff`, `2147483648`, `abc`, `""`, `1.2.3`, `42ff`.
-- [ ] Débordement ou conversion absurde → « impossible ».
-- [ ] Char non affichable → « Non displayable ».
-- [ ] Headers des limites inclus (`<limits>`, `<cmath>`…).
+- [x] Mes tests à moi : `a`, `*`, `-42`, `4.2`, `4.2f`, `+inf`, `-inff`, `2147483648`, `abc`, `""`, `1.2.3`, `42ff`.
+- [x] Débordement ou conversion absurde → « impossible ».
+- [x] Char non affichable → « Non displayable ».
+- [x] Headers des limites inclus (`<limits>`, `<cmath>`…).
 
 ### ex01 (à venir)
 - [ ] Classe `Serializer` non instanciable, méthodes statiques `serialize` / `deserialize`.
