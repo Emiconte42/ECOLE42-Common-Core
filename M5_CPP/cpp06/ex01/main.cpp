@@ -1,31 +1,34 @@
 #include "Serializer.hpp"
 
-struct Chaussures
-{
-	int	pointure;
-	int	couleur;
-};
-
-struct Gateau
-{
-	double	poids;
-};
-
 int	main()
 {
-	Chaussures	carton;
-	carton.pointure = 38;
-	carton.couleur = 2;
+	// Creer Data
+	Data	data;
+	data.a = 4.2f;
+	data.b = 55;
 
-	// 1. L'adresse du carton, écrite comme un simple numéro
-	uintptr_t	numero = reinterpret_cast<uintptr_t>(&carton);
+	// L'adresse de data, ecrite comme un num
+	uintptr_t	raw;
+	raw = Serializer::serialize(&data);
 
-	// 2. BONNE étiquette : on relit le numéro comme une adresse de Chaussures
-	Chaussures	*bon = reinterpret_cast<Chaussures *>(numero);
-	std::cout << "Bonne etiquette : pointure = " << bon->pointure << std::endl;
+	// le probleme survient par exemple en faisant raw = raw + 3;
+	// Le num relu comme une adresse de Data
+	Data	*ptr = Serializer::deserialize(raw);
 
-	// 3. MAUVAISE étiquette : on relit le même numéro comme une adresse de Gateau
-	Gateau		*faux = reinterpret_cast<Gateau *>(numero);
-	std::cout << "Mauvaise etiquette : poids = " << faux->poids << std::endl;
+
+	// Verif qu'on retrouve la mm adresse
+	std::cout << "adresse d'origine : " << &data << std::endl;
+	std::cout << "num               : " << raw << std::endl;
+	std::cout << "adresse retrouvee : " << ptr << std::endl;
+
+	if (ptr == &data)
+		std::cout << "OK : meme adresse" << std::endl;
+	else
+		std::cout << "ERREUR : adresse differente" << std::endl;
+
+	// affichage des num retrouves
+	std::cout << "a = " << ptr->a << std::endl;
+	std::cout << "b = " << ptr->b << std::endl;
+
 	return (0);
 }

@@ -6,7 +6,7 @@ Ce fichier décrit comment on travaille ensemble sur CPP06.
 
 > Lis `cpp06/METHODE_TUTEUR.md` et applique la méthode. Reprends à la section 8 « Où j'en suis ».
 
-Claude doit alors : lire mon code dans `ex00/`, le compiler, et me reposer la question en attente.
+Claude doit alors : lire mon code de l'exercice en cours (voir section 8), le compiler, et me reposer la question en attente.
 
 Fichiers à côté :
 - `pense_bete.md` : mes fiches C++ de CPP00 à CPP05 (vocabulaire, erreurs de compilation…).
@@ -77,6 +77,10 @@ Fichiers à côté :
 | Un seul message par erreur | Le prof a écrit « faute » dans la marge, pas besoin de « copie fausse » en bas |
 | `char` / `unsigned char` | Deux immeubles de 256 appartements, l'un avec des sous-sols |
 | Le reste après le nombre | Une boîte de chaussures : seulement les chaussures, ou avec l'étiquette `f` |
+| `reinterpret_cast` | Changer l'étiquette du carton sans l'ouvrir : le compilateur ne vérifie rien |
+| Mauvaise étiquette (`Chaussures` lu comme `Gateau`) | On lit la pointure et la couleur comme un gâteau → un chiffre absurde |
+| `serialize` / `deserialize` | Écrire l'adresse du carton en chiffres, puis la relire comme une adresse |
+| Numéro modifié en route (`raw + 4`) | « 12 rue des Lilas » changé en « 16 » : on sonne chez le voisin |
 
 ### Quand je bloque : le déroulé qui marche
 
@@ -139,6 +143,7 @@ Fichiers à côté :
 - Si ma version marche et que je la comprends, je préfère la garder. Une amélioration qui m'embrouille → la noter comme facultative, ne pas l'imposer.
 - Quand une solution paraît compliquée, je demande « y a-t-il plus simple ? ». Proposer alors la version la plus proche de ce que je connais en C.
 - Parfois je veux juste 1 ou 2 tests, pas une liste complète : demander, ou donner les 2 plus utiles.
+- Quand mon code marche mais que j'ai l'impression de ne pas tout comprendre, je demande **un exemple qui ne marche pas**, à côté du mien. Le contraste m'aide : montrer une seule ligne changée et ce qu'elle casse.
 
 ## 5. Ce que Claude ne doit PAS faire ❌
 
@@ -197,7 +202,7 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 
 ---
 
-## 8. Où j'en suis (17/12/2026)
+## 8. Où j'en suis (18/12/2026)
 
 ### ex00 : terminé ✅
 - Compile avec le Makefile (`-Wall -Wextra -Werror -std=c++98`), sans relink, sans fonction interdite.
@@ -226,13 +231,26 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
   `3.14159` s'affiche `3.1` : accepté (« pas trop strict sur l'affichage si l'esprit est respecté »).
 - **`impossible` ≠ `Non displayable`** : le numéro n'existe pas dans la table ASCII (0 à 127) ≠ il existe mais ne s'affiche pas.
 
+### ex01 : terminé ✅ (18/12)
+- `Serializer.hpp` : struct `Data` (`float a`, `int b`), classe non instanciable (constructeurs privés),
+  `static uintptr_t serialize(Data* ptr)` et `static Data* deserialize(uintptr_t raw)`, header `<stdint.h>`.
+- `Serializer.cpp` : chaque méthode fait **un seul** `reinterpret_cast`.
+- `main.cpp` : crée `data`, `raw = serialize(&data)`, `ptr = deserialize(raw)`, affiche les 2 adresses et le nombre,
+  vérifie `ptr == &data` (« OK : meme adresse »), puis affiche `ptr->a` (4.2) et `ptr->b` (55).
+- J'ai supprimé `utils/` (inutile ici) et l'ai retiré du Makefile (`SRCS = main.cpp Serializer.cpp`).
+- Testé le 18/12 : `make re` sans erreur ni relink, même adresse affichée deux fois.
+
+### À savoir dire en soutenance (ex01) 🎤
+- **Pourquoi `reinterpret_cast` ?** « Passer d'un pointeur à un entier n'a pas de sens pour `static_cast`.
+  `reinterpret_cast` relit les mêmes octets avec un autre type, sans rien vérifier. »
+- **Pourquoi `uintptr_t` ?** « Un entier non signé assez grand pour contenir une adresse. »
+- **L'adresse en hexadécimal et le nombre en décimal** : c'est la même valeur, écrite de deux façons.
+- **Ce qui casserait** : changer le nombre en route (`raw + 4`) → autre adresse → valeurs absurdes.
+
 ### Ensuite
-- **ex01 : commencé par moi** (`Serializer.hpp`, `Serializer.cpp`, `main.cpp`, Makefile), pas encore relu par Claude.
-  On a vu ce qu'est `reinterpret_cast` : on change l'étiquette du carton sans l'ouvrir.
-  Bonne étiquette → on retrouve les chaussures. Mauvaise étiquette → résultat absurde, et le compilateur ne dit rien.
-  Question en attente : as-tu compris pourquoi la mauvaise étiquette donne un résultat absurde sans avertissement ?
-- **ex01** (`Serializer`, `reinterpret_cast`). Avant de coder : Claude compare 2 ou 3 façons de faire et propose la plus simple (section 4).
-- Puis **ex02** (`dynamic_cast`).
+- **ex02** (`dynamic_cast`) : j'ai copié le squelette de ex00 dans `ex02/` (Makefile, `ScalarConverter`, `utils/`, `main.cpp` vide).
+  À renommer selon le sujet (`Base`, `A`, `B`, `C`, `generate`, `identify`).
+  Avant de coder : Claude compare 2 ou 3 façons de faire et propose la plus simple (section 4).
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -260,6 +278,10 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 - `find_first_not_of` et une boucle `for` avec `isdigit` font la même chose. J'ai choisi la boucle, plus proche du C.
 - Regarder `ptr` **après** `strtod`, jamais avant : sinon il ne pointe sur rien de connu.
 - Un bon nom de fonction dit ce qu'elle fait : `has...` pour une vérification, `print...` pour un affichage.
+- `serialize(&data)` et pas `serialize(data.a)` : on envoie l'adresse du carton entier, pas une chaussure.
+- Comparer `ptr == &data` (deux adresses), pas `ptr == raw` (une adresse et un nombre).
+- Une struct se termine par `;` après l'accolade.
+- Si je supprime un fichier, je dois aussi l'enlever de `SRCS` dans le Makefile.
 
 ---
 
@@ -305,10 +327,11 @@ Claude coche cette liste avec moi avant chaque rendu.
 - [x] Char non affichable → « Non displayable ».
 - [x] Headers des limites inclus (`<limits>`, `<cmath>`…).
 
-### ex01 (à venir)
-- [ ] Classe `Serializer` non instanciable, méthodes statiques `serialize` / `deserialize`.
-- [ ] Structure `Data` **non vide**, rendue avec ses fichiers.
-- [ ] Le test montre que `deserialize(serialize(ptr)) == ptr`.
+### ex01 (cochée le 18/12)
+- [x] Classe `Serializer` non instanciable, méthodes statiques `serialize` / `deserialize`.
+- [x] Structure `Data` **non vide**, rendue avec ses fichiers.
+- [x] Le test montre que `deserialize(serialize(ptr)) == ptr`.
+- [x] Compile avec le Makefile et les 3 flags, sans relink.
 
 ### ex02 (à venir)
 - [ ] `Base` : seulement un destructeur virtuel public. `A`, `B`, `C` vides, héritent de `Base`.

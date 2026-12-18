@@ -1,25 +1,27 @@
-#ifndef SCALARCONVERTER_HPP
-#define SCALARCONVERTER_HPP
+#ifndef SERIALIZER_HPP
+#define SERIALIZER_HPP
 
 #include <string>
 #include <iostream>
+#include <stdint.h>
 
-enum variable
+typedef struct
 {
-	SUCCESS = 0,
-	ERROR = 1,
-};
+	float	a;
+	int		b;
+} Data;
 
-class ScalarConverter
+class Serializer // static_cast vérifie que la conversion a un sens, reinterpret_cast ne vérifie rien.
 {
 	private:
-		ScalarConverter();
-		ScalarConverter (ScalarConverter const & cpy);
-		~ScalarConverter();
-		ScalarConverter & operator=(ScalarConverter const &other);
+		Serializer();
+		Serializer (Serializer const & cpy);
+		~Serializer();
+		Serializer & operator=(Serializer const &other);
 	
 	public :
-		static void	convert(std::string const &str);
+		static uintptr_t serialize(Data* ptr); // uintptr =  type entier non signe
+		static Data* deserialize(uintptr_t raw);
 };
 
 #endif
