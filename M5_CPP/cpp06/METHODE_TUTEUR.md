@@ -9,7 +9,8 @@ Ce fichier décrit comment on travaille ensemble sur CPP06.
 Claude doit alors : lire mon code de l'exercice en cours (voir section 8), le compiler, et me reposer la question en attente.
 
 Fichiers à côté :
-- `pense_bete.md` : mes fiches C++ de CPP00 à CPP05 (vocabulaire, erreurs de compilation…).
+- `pense_bete_CPP00_05.md` : mes fiches C++ de CPP00 à CPP05 (vocabulaire, erreurs de compilation…).
+- `pense_bete_CPP06_09.md` : la suite, de CPP06 à CPP09.
 - `CPP06_sujet_FR.pdf` et `CPP06_evaluation_FR.pdf` : le sujet et la grille (résumés en section 9).
 
 ---
@@ -81,6 +82,12 @@ Fichiers à côté :
 | Mauvaise étiquette (`Chaussures` lu comme `Gateau`) | On lit la pointure et la couleur comme un gâteau → un chiffre absurde |
 | `serialize` / `deserialize` | Écrire l'adresse du carton en chiffres, puis la relire comme une adresse |
 | Numéro modifié en route (`raw + 4`) | « 12 rue des Lilas » changé en « 16 » : on sonne chez le voisin |
+| `Base *p = new A()` | Un chat dans une boîte marquée seulement « Animal » |
+| `virtual` et `dynamic_cast` | Le collier de l'animal, et le scanner qui le lit |
+| `NULL` ou exception | Tom reçoit un papier vide, Zoé entend une alarme |
+| `base`, `*base`, `&base` | La télécommande, la télé, l'endroit où est rangée la télécommande |
+| `if` sans cas final | Léa n'a pas de consigne pour les autres couleurs : elle reste plantée |
+| `&&` pour « entre deux valeurs » | Le manège : plus de 6 ans **et** moins de 12 ans |
 
 ### Quand je bloque : le déroulé qui marche
 
@@ -131,6 +138,9 @@ Fichiers à côté :
 - Si je dis « montre-moi » : montrer le mécanisme sur un **exemple à part** (comme `direBonjour` ou `trierFruit`), puis un **texte à trous** pour mon code. C'est très bien comme ça.
 
 ### Comment je pense (à mettre à jour au fil des sessions)
+- **Avant de coder**, il me faut le déroulé complet de l'exercice. Une **histoire** avec des personnages marche très bien.
+- Les analogies servent à comprendre. Dans le code, les commentaires décrivent le **vrai** code (pas Tom ni Zoé).
+- J'aime commencer par le `main` : il montre à quoi sert chaque fonction.
 - J'apprends mieux avec un **exemple parallèle** (un autre sujet), puis un **texte à trous** pour mon code.
 - Je bloque plus souvent sur la **syntaxe** (déclarer ou changer une variable, où placer une ligne) que sur la logique.
 - Je pose souvent des questions **en avance** (parsing général, `strtod`…). Répondre, puis me redonner clairement où on en est.
@@ -202,7 +212,7 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 
 ---
 
-## 8. Où j'en suis (18/12/2026)
+## 8. Où j'en suis (21/12/2026)
 
 ### ex00 : terminé ✅
 - Compile avec le Makefile (`-Wall -Wextra -Werror -std=c++98`), sans relink, sans fonction interdite.
@@ -247,10 +257,28 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 - **L'adresse en hexadécimal et le nombre en décimal** : c'est la même valeur, écrite de deux façons.
 - **Ce qui casserait** : changer le nombre en route (`raw + 4`) → autre adresse → valeurs absurdes.
 
+### ex02 : terminé ✅ (21/12)
+- `Base.hpp` : `Base` avec seulement un destructeur `virtual` public. `A`, `B`, `C` vides, héritent de `Base`.
+- `main.cpp` : `generate` (hasard de 0 à 29, trois tranches), `identify(Base*)`, `identify(Base&)`, puis les tests :
+  objet au hasard, pointeur `NULL`, et `A`, `B`, `C` créés sans `new`.
+- `utils/` est gardé : il sert aux couleurs des titres (`YELLOW`, `endofline`).
+- Testé le 21/12 : les deux `identify` disent la même lettre, aucune fuite avec valgrind.
+- Claude a fait les dernières retouches à ma demande : le cas « inconnu » du pointeur, les blocs de test `B` et `C`,
+  les commentaires du `main` et la place du `return (0)`. **Je dois les relire.**
+
+### À savoir dire en soutenance (ex02) 🎤
+- **Pourquoi `dynamic_cast` ?** « Il demande le vrai type à l'objet, pendant l'exécution. »
+- **Pourquoi `virtual` ?** « Sans méthode `virtual`, `dynamic_cast` de `Base` vers `A` ne compile pas.
+  Et `delete` sur un `Base*` serait un comportement indéfini. »
+- **Pointeur ou référence ?** « Si le type est faux, le pointeur donne `NULL`. Une référence ne peut pas être vide,
+  donc `dynamic_cast` lance une exception : il faut `try` / `catch`. »
+- **Pourquoi pas de forme canonique ?** « Le sujet en dispense ces classes, et elles n'ont rien à copier. »
+- **Pourquoi `std::exception` et pas `std::bad_cast` ?** « `bad_cast` vient de `<typeinfo>`, qui est interdit. »
+
 ### Ensuite
-- **ex02** (`dynamic_cast`) : j'ai copié le squelette de ex00 dans `ex02/` (Makefile, `ScalarConverter`, `utils/`, `main.cpp` vide).
-  À renommer selon le sujet (`Base`, `A`, `B`, `C`, `generate`, `identify`).
-  Avant de coder : Claude compare 2 ou 3 façons de faire et propose la plus simple (section 4).
+- **Question en attente** : pourquoi Zoé (référence) a-t-elle besoin de `try` / `catch`, et pas Tom (pointeur) ?
+- Relire les retouches de `ex02/main.cpp` (envoyé sur GitHub le 21/12).
+- Ensuite : réviser CPP06 pour la soutenance, puis CPP07 (fiches 27 à 29 de `pense_bete_CPP06_09.md`).
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -280,6 +308,8 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 - Un bon nom de fonction dit ce qu'elle fait : `has...` pour une vérification, `print...` pour un affichage.
 - `serialize(&data)` et pas `serialize(data.a)` : on envoie l'adresse du carton entier, pas une chaussure.
 - Comparer `ptr == &data` (deux adresses), pas `ptr == raw` (une adresse et un nombre).
+- `Base *a;` crée un pointeur vide. `A a;` crée un vrai objet, sans `new` ni `delete`.
+- `identify(*null)` est un comportement indéfini : une référence doit toujours désigner un vrai objet.
 - Une struct se termine par `;` après l'accolade.
 - Si je supprime un fichier, je dois aussi l'enlever de `SRCS` dans le Makefile.
 
@@ -333,11 +363,11 @@ Claude coche cette liste avec moi avant chaque rendu.
 - [x] Le test montre que `deserialize(serialize(ptr)) == ptr`.
 - [x] Compile avec le Makefile et les 3 flags, sans relink.
 
-### ex02 (à venir)
-- [ ] `Base` : seulement un destructeur virtuel public. `A`, `B`, `C` vides, héritent de `Base`.
-- [ ] `identify(Base* p)` : teste si le `dynamic_cast` renvoie `NULL`.
-- [ ] `identify(Base& p)` : `try` / `catch`, **aucun pointeur** dedans.
-- [ ] `<typeinfo>` n'apparaît **nulle part**.
+### ex02 (cochée le 21/12)
+- [x] `Base` : seulement un destructeur virtuel public. `A`, `B`, `C` vides, héritent de `Base`.
+- [x] `identify(Base* p)` : teste si le `dynamic_cast` renvoie `NULL`.
+- [x] `identify(Base& p)` : `try` / `catch`, **aucun pointeur** dedans.
+- [x] `<typeinfo>` n'apparaît **nulle part**.
 
 ### Pendant la soutenance 🎤
 - L'évaluateur peut me demander une **petite modification** du code, en quelques minutes.

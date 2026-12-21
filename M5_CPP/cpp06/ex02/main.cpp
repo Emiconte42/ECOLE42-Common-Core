@@ -12,7 +12,7 @@
 // Elle le met dans une boite et ecrit dessus seulement « Animal ».
 // C'est generate. Elle renvoie la boite : un Base*.
 
-// Tom reçoit la boite. Il ne voit que « Animal ».
+// Tom recoit la boite. Il ne voit que « Animal ».
 // Il demande : « Tu es un chat ? » Le scanner lit le collier. Si c'est non, il rend un papier vide.
 // Tom passe a la question suivante : « Un chien ? »
 // Le scanner dit oui, et Tom annonce : « Chien ! »
@@ -43,24 +43,87 @@ Base *generate(void)
 void identify(Base* p)
 {
 	// Elle affiche le vrai type de l'objet pointe par p : "A", "B" ou "C".
-	if (dynamic_cast)
-	
-	std::cout << "identify 1" << std::endl;
+	if (p != NULL)
+	{
+		if (dynamic_cast<A *>(p))
+		{
+			std::cout << "Base* = Confirmed as an type A" << std::endl;
+			return;
+		}
+		else if (dynamic_cast<B *>(p))
+		{
+			std::cout << "Base* = Confirmed as an type B" << std::endl;
+			return;
+		}
+		else if (dynamic_cast<C *>(p))
+		{
+			std::cout << "Base* = Confirmed as an type C" << std::endl;
+			return;
+		}
+	}
+	std::cout << "Base* = Type Unknown" << std::endl;
 }
 void identify(Base& p)
 {
 	// Elle affiche le vrai type de l'objet reference par p : "A", "B" ou "C".
 	// Utiliser un pointeur dans cette fonction est interdit.
+	try {
+		dynamic_cast<A &>(p);
+		std::cout << "Base& = Confirmed as an type A" << std::endl;
+		return;
+	} catch (std::exception &e) {}
 
-	(void) p;
-	std::cout << "identify 2" << std::endl;
+	try {
+		dynamic_cast<B &>(p);
+		std::cout << "Base& = Confirmed as an type B" << std::endl;
+		return;
+	} catch (std::exception &e) {}
+
+	try {
+		dynamic_cast<C &>(p);
+		std::cout << "Base& = Confirmed as an type C" << std::endl;
+		return;
+	} catch (std::exception &e) {}
+
+	std::cout << "Base& = Type Unknown" << std::endl;
 }
 
 int	main(void)
 {
-	Base	*base = generate(); // Recevoir la boîte de Léa (generate).
-	identify(base); // La donner à Tom (identify avec un pointeur).
-	identify(*base); // La donner à Zoé (identify avec une référence).
-	delete base; // Libérer l'animal.
+	{
+	std::cout << YELLOW << "----- TEST DE BASE -----" << endofline;
+	Base	*base = generate(); // Cree un A, B ou C au hasard, range dans un pointeur sur Base.
+	identify(base); // Version pointeur : on donne l'adresse de l'objet.
+	identify(*base); // Version reference : on donne l'objet lui-meme.
+	delete base; // Libere l'objet cree avec new dans generate.
+	}
+
+	{
+	std::cout << YELLOW << "\n ----- TEST AVEC NULL -----" << endofline;
+	Base	*null = NULL;
+	identify(null);
+	}
+
+	{
+	std::cout << YELLOW << "\n ----- TEST AVEC A SANS NEW -----" << endofline;
+	A a; // Cree un objet a de type A, qui herite de Base.
+	identify(&a); // Version pointeur : on donne l'adresse de a.
+	identify(a); // Version reference : on donne l'objet a lui-meme.
+	}
+
+	{
+	std::cout << YELLOW << "\n ----- TEST AVEC B SANS NEW -----" << endofline;
+	B b; // Cree un objet b de type B, qui herite de Base.
+	identify(&b); // Version pointeur : on donne l'adresse de b.
+	identify(b); // Version reference : on donne l'objet b lui-meme.
+	}
+
+	{
+	std::cout << YELLOW << "\n ----- TEST AVEC C SANS NEW -----" << endofline;
+	C c; // Cree un objet c de type C, qui herite de Base.
+	identify(&c); // Version pointeur : on donne l'adresse de c.
+	identify(c); // Version reference : on donne l'objet c lui-meme.
+	}
+
 	return (0);
 }
