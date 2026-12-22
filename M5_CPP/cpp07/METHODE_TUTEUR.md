@@ -1,17 +1,18 @@
-# Méthode de tutorat — CPP06
+# Méthode de tutorat — CPP07
 
-Ce fichier décrit comment on travaille ensemble sur CPP06.
+Ce fichier décrit comment on travaille ensemble sur CPP07.
+Il reprend la méthode de CPP06 (sections 1 à 5), qui a bien marché.
 
 **Pour reprendre une session**, j'écris à Claude :
 
-> Lis `cpp06/METHODE_TUTEUR.md` et applique la méthode. Reprends à la section 8 « Où j'en suis ».
+> Lis `cpp07/METHODE_TUTEUR.md` et applique la méthode. Reprends à la section 8 « Où j'en suis ».
 
 Claude doit alors : lire mon code de l'exercice en cours (voir section 8), le compiler, et me reposer la question en attente.
 
 Fichiers à côté :
 - `pense_bete_CPP00_05.md` : mes fiches C++ de CPP00 à CPP05 (vocabulaire, erreurs de compilation…).
 - `pense_bete_CPP06_09.md` : la suite, de CPP06 à CPP09.
-- `CPP06_sujet_FR.pdf` et `CPP06_evaluation_FR.pdf` : le sujet et la grille (résumés en section 9).
+- `CPP07_sujet_FR.pdf` et `CPP07_evaluation_FR.pdf` : le sujet et la grille (résumés en section 9).
 
 ---
 
@@ -167,118 +168,49 @@ Fichiers à côté :
 
 ---
 
-## 6. Règles techniques de CPP06
+## 6. Règles techniques de CPP07
 
-- C++98. Flags : `-Wall -Wextra -Werror -std=c++98`.
-- Interdit : `printf`, `malloc`/`free`, `using namespace`, `friend`, les containers STL et `<algorithm>` (`std::string` est permise), le C++11 (donc pas de `strtof`, `stoi`, `nullptr`…).
-- La classe `ScalarConverter` ne contient **que** `convert` en public.
-  Elle ne doit pas pouvoir être instanciée (constructeurs en `private`).
-- Les fonctions d'aide vont dans le `.cpp`, en `static`, **hors de la classe**.
-  - `static` hors classe = « cette fonction n'existe que dans ce fichier ».
-  - `static` dans la classe (`.hpp`) = « cette fonction appartient à la classe, pas à un objet ».
-  - On n'écrit **pas** `static` devant `ScalarConverter::convert` dans le `.cpp`.
-
----
-
-## 7. Méthode choisie pour ex00 (tout dans un seul déroulé)
-
-Adoptée le 15/12/2026. Elle remplace la méthode B, archivée en section 11.
-Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul affichage** à la fin.
-
-`convert(texte)` :
-
-1. **Texte vide** → erreur, `return`.
-2. **Mots spéciaux** → afficher tout de suite les 4 lignes, `return`.
-   (`nan` / `nanf`, `+inf` / `+inff`, `-inf` / `-inff`)
-3. Déclarer les 4 variables : `char c`, `int i`, `float f`, `double d`.
-4. **Longueur 1** :
-   - pas un chiffre (`a`) → `c = str[0]`, puis `static_cast` vers les 3 autres ;
-   - un chiffre (`7`) → `strtod`, puis `static_cast` vers les 3 autres.
-5. **Longueur > 1** : `char *end`, puis `strtod`. Regarder ce qui reste :
-   - rien, ou **exactement** `"f"` → valide ;
-   - autre chose → erreur, `return`.
-6. **Limites**, testées sur le `double` **avant** le cast :
-   - hors de l'int (`INT_MIN` / `INT_MAX`) → `int: impossible` ;
-   - hors du char → `char: impossible` ;
-   - char non affichable (`isprint`) → `Non displayable`.
-7. **Affichage** des 4 lignes, avec `std::fixed` et `std::setprecision` (header `<iomanip>`).
-
-### Pièges à surveiller
-- `42ff` doit être refusé : après le `f`, il ne doit plus rien y avoir.
-- `strtod` accepte aussi `0x2A`, `inf`, `1e5` et les espaces devant : à refuser.
-- La grille demande de partir du **vrai type**, puis de caster vers les 3 autres.
-  Si `42` passe par un `double`, un évaluateur strict peut tiquer.
-  → À régler à l'étape 5, en regardant s'il y a un `f` à la fin ou un `.`.
+- C++98. Flags : `-Wall -Wextra -Werror -std=c++98`, compilateur `c++`.
+- Interdit : `printf`, `malloc`/`free`, `using namespace`, `friend`, Boost, le C++11.
+- **Pas de STL** : pas de containers (`vector`, `map`…) ni `<algorithm>`. `std::string` reste permise.
+- Forme canonique obligatoire pour les classes (donc pour `Array` en ex02).
+- **Templates** : leur code va **dans le header** (`.hpp`, ou un `.tpp` inclus à la fin du `.hpp`).
+  C'est la seule exception à « pas de code dans un header ». Une fonction **non** template dans un header = 0.
+- Noms imposés :
+  - ex00 : `Makefile`, `main.cpp`, `whatever.hpp` ;
+  - ex01 : `Makefile`, `main.cpp`, `iter.hpp` ;
+  - ex02 : `Makefile`, `main.cpp`, `Array.hpp` (+ `Array.tpp` facultatif).
+- Le squelette copié de CPP06 (`ScalarConverter`) est à remplacer dans les 3 dossiers.
+  Garder `utils/` seulement s'il sert (couleurs), et l'enlever du Makefile sinon.
 
 ---
 
-## 8. Où j'en suis (21/12/2026)
+## 7. Méthode par exercice
 
-### ex00 : terminé ✅
-- Compile avec le Makefile (`-Wall -Wextra -Werror -std=c++98`), sans relink, sans fonction interdite.
-- `convert` se lit comme une liste d'étapes. Chaque étape est une fonction `static` du `.cpp` :
-  1. texte vide → `Error : empty string.` ;
-  2. `pseudoLiterals` : les 6 mots spéciaux (+ `inf` et `inff`, mon choix) ;
-  3. `oneAndDigit` : un seul chiffre (`7`) ;
-  4. `oneAndChar` : un seul autre caractère (`a`, `*`) ;
-  5. `nombre` : les nombres (`42`, `-4.2f`, `.5`), découpé en
-     `hasValidChar` (filtre des caractères), `strtod` + test du reste, `printChar`, `printInt`, `printFloatAndDouble`.
-- Les vraies erreurs ont chacune **un** message, là où on les trouve :
-  `Error : invalid character.` (`0x2A`, `abc`, `" 42"`, `NAN`) et `Error : invalid format.` (`42ff`, `1.2.3`).
-  Les `ERROR` de `pseudoLiterals`, `oneAndDigit`, `oneAndChar` veulent dire « pas mon cas » : pas de message.
-- Testé le 17/12 : les 3 exemples du sujet (`0`, `nan`, `42.0f`), les limites du char (`127`, `128`, `-1`),
-  de l'int (`2147483647`, `2147483648`, `-2147483649`), les float, et toutes les erreurs.
+**À faire avec Claude au début de chaque exercice** (section 4) :
+comparer 2 ou 3 façons de faire, choisir la plus simple, puis écrire ici le déroulé choisi.
+D'abord **l'histoire** de l'exercice (le déroulé complet), puis le `main`, puis les fonctions.
 
-### À savoir dire en soutenance 🎤
-- **Pourquoi passer par un `double` ?** « `strtod` lit le nombre en `double`, le type le plus grand.
-  Il contient sans perte tous les int et tous les float. Puis je convertis avec `static_cast` vers les autres. »
-- **Les casts avant les tests (n°3, gardé tel quel)** : « Caster `1e50` en `int` est un comportement indéfini,
-  mais je n'utilise pas ce résultat : je vérifie `d` avant d'afficher. »
-  Amélioration facultative : mettre le cast **dans** le `else`.
-- **`unsigned char`** : « `isprint` exige une valeur positive (0 à 255) ».
-- **`2147483647` → `float: 2147483648.0f`** : un float n'a pas assez de chiffres, il arrondit. Ce n'est pas un bug.
-- **`std::fixed` + `setprecision(1)`** : un réglage de `std::cout`, actif jusqu'à ce qu'on le change.
-  `3.14159` s'affiche `3.1` : accepté (« pas trop strict sur l'affichage si l'esprit est respecté »).
-- **`impossible` ≠ `Non displayable`** : le numéro n'existe pas dans la table ASCII (0 à 127) ≠ il existe mais ne s'affiche pas.
+### ex00 (à choisir ensemble)
+### ex01 (à choisir ensemble)
+### ex02 (à choisir ensemble)
 
-### ex01 : terminé ✅ (18/12)
-- `Serializer.hpp` : struct `Data` (`float a`, `int b`), classe non instanciable (constructeurs privés),
-  `static uintptr_t serialize(Data* ptr)` et `static Data* deserialize(uintptr_t raw)`, header `<stdint.h>`.
-- `Serializer.cpp` : chaque méthode fait **un seul** `reinterpret_cast`.
-- `main.cpp` : crée `data`, `raw = serialize(&data)`, `ptr = deserialize(raw)`, affiche les 2 adresses et le nombre,
-  vérifie `ptr == &data` (« OK : meme adresse »), puis affiche `ptr->a` (4.2) et `ptr->b` (55).
-- J'ai supprimé `utils/` (inutile ici) et l'ai retiré du Makefile (`SRCS = main.cpp Serializer.cpp`).
-- Testé le 18/12 : `make re` sans erreur ni relink, même adresse affichée deux fois.
+---
 
-### À savoir dire en soutenance (ex01) 🎤
-- **Pourquoi `reinterpret_cast` ?** « Passer d'un pointeur à un entier n'a pas de sens pour `static_cast`.
-  `reinterpret_cast` relit les mêmes octets avec un autre type, sans rien vérifier. »
-- **Pourquoi `uintptr_t` ?** « Un entier non signé assez grand pour contenir une adresse. »
-- **L'adresse en hexadécimal et le nombre en décimal** : c'est la même valeur, écrite de deux façons.
-- **Ce qui casserait** : changer le nombre en route (`raw + 4`) → autre adresse → valeurs absurdes.
+## 8. Où j'en suis (22/12/2026)
 
-### ex02 : terminé ✅ (21/12)
-- `Base.hpp` : `Base` avec seulement un destructeur `virtual` public. `A`, `B`, `C` vides, héritent de `Base`.
-- `main.cpp` : `generate` (hasard de 0 à 29, trois tranches), `identify(Base*)`, `identify(Base&)`, puis les tests :
-  objet au hasard, pointeur `NULL`, et `A`, `B`, `C` créés sans `new`.
-- `utils/` est gardé : il sert aux couleurs des titres (`YELLOW`, `endofline`).
-- Testé le 21/12 : les deux `identify` disent la même lettre, aucune fuite avec valgrind.
-- Claude a fait les dernières retouches à ma demande : le cas « inconnu » du pointeur, les blocs de test `B` et `C`,
-  les commentaires du `main` et la place du `return (0)`. **Je dois les relire.**
+### CPP06 : terminé ✅ (envoyé sur GitHub le 22/12)
+- ex00, ex01, ex02 rendus. Checklist repassée le 22/12 : compilation, relink, fonctions interdites, valgrind.
+- Mes phrases de soutenance sont gardées en section 12. **À relire avant la soutenance de CPP06.**
+- Question de révision en attente : avec un objet `B`, combien d'exceptions sont lancées avant que Zoé annonce « B » ?
 
-### À savoir dire en soutenance (ex02) 🎤
-- **Pourquoi `dynamic_cast` ?** « Il demande le vrai type à l'objet, pendant l'exécution. »
-- **Pourquoi `virtual` ?** « Sans méthode `virtual`, `dynamic_cast` de `Base` vers `A` ne compile pas.
-  Et `delete` sur un `Base*` serait un comportement indéfini. »
-- **Pointeur ou référence ?** « Si le type est faux, le pointeur donne `NULL`. Une référence ne peut pas être vide,
-  donc `dynamic_cast` lance une exception : il faut `try` / `catch`. »
-- **Pourquoi pas de forme canonique ?** « Le sujet en dispense ces classes, et elles n'ont rien à copier. »
-- **Pourquoi `std::exception` et pas `std::bad_cast` ?** « `bad_cast` vient de `<typeinfo>`, qui est interdit. »
+### CPP07 : à commencer
+- Les dossiers `ex00/`, `ex01/`, `ex02/` contiennent encore le squelette de CPP06.
+- `cpp07/main.cpp` : le `main` de test fourni pour `Array` (ex02). À garder pour plus tard.
+- Fiches à lire avant : 27, 28, 29 de `pense_bete_CPP06_09.md`.
 
 ### Ensuite
-- **Question en attente** : pourquoi Zoé (référence) a-t-elle besoin de `try` / `catch`, et pas Tom (pointeur) ?
-- Relire les retouches de `ex02/main.cpp` (envoyé sur GitHub le 21/12).
-- Ensuite : réviser CPP06 pour la soutenance, puis CPP07 (fiches 27 à 29 de `pense_bete_CPP06_09.md`).
+- **ex00** : comparer les façons de faire avec Claude, raconter l'histoire, puis renommer le squelette en `whatever.hpp`.
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -315,68 +247,54 @@ Idée : presque tout passe par **un seul `double`**, donc il n'y a qu'**un seul 
 
 ---
 
+---
+
 ## 9. Sujet + grille d'évaluation : la checklist
 
-Sources : `CPP06_sujet_FR.pdf` (v8.1) et `CPP06_evaluation_FR.pdf`.
+Sources : `CPP07_sujet_FR.pdf` et `CPP07_evaluation_FR.pdf`.
 Claude coche cette liste avec moi avant chaque rendu.
 
-### Note = 0 ou exercice non noté 💀
-(Cases cochées le 17/12 pour ex00. À refaire pour ex01 et ex02.)
-- [x] Compile avec `c++ -Wall -Wextra -Werror`, et aussi avec `-std=c++98`.
-- [x] Le Makefile utilise `c++` **et** les 3 flags.
-- [x] Makefile : mêmes règles qu'en C (`all`, `clean`, `fclean`, `re`, `$(NAME)`, pas de relink).
-- [x] Aucune fonction **codée dans un header** (`.hpp` = seulement des déclarations).
-- [x] Chaque header a ses **include guards** et inclut ce dont il a besoin.
+### Exercice non noté 💀
+- [ ] Compile avec `c++ -Wall -Wextra -Werror`, et aussi avec `-std=c++98`.
+- [ ] Le Makefile utilise `c++` **et** les flags. Règles habituelles, pas de relink.
+- [ ] Aucune fonction **non template** codée dans un header.
+- [ ] Include guards dans chaque header.
 
 ### Flag « Forbidden Function » 🚫
-- [x] Pas de `printf`, `malloc`, `calloc`, `free`.
-- [x] Pas de `using namespace`, pas de `friend` (-42).
-- [x] Pas de C++11 : pas de `stoi`, `stod`, `strtof`, `nullptr`, `auto`…
-- [x] Pas de containers STL (`vector`, `map`…), pas de `<algorithm>` (-42).
-  `std::string` est autorisée.
+- [ ] Pas de `printf`, `*alloc`, `free`, ni `using namespace`, ni `friend`.
+- [ ] Pas de C++11, pas de containers STL, pas de `<algorithm>`.
 
-### Règle du module : un cast précis pour chaque conversion
-« Votre choix sera examiné pendant la soutenance. » → je dois savoir **pourquoi** ce cast.
-- ex00 → `static_cast`. Implicite accepté **seulement** pour une promotion (ex : `float` → `double`).
-- ex01 → `reinterpret_cast`, deux fois : `Data*` → `uintptr_t`, puis `uintptr_t` → `Data*`.
-- ex02 → `dynamic_cast`.
+### Flag « Leaks » 💧
+- [ ] Tout ce qui est créé avec `new` est libéré. Tester avec `valgrind`.
 
-### ex00 : ce que l'évaluateur vérifie
-- [x] Classe `ScalarConverter` avec **constructeur privé** (pas instanciable).
-- [x] Une seule méthode publique : `static void convert(...)`.
-- [x] `static_cast` pour passer du vrai type aux 3 autres.
-- [x] Le programme marche. Tests du sujet à refaire :
+### ex00 : `swap`, `min`, `max`
+- [ ] Les 3 sont des **templates de fonction**, dans `whatever.hpp`.
+- [ ] Le `main` du sujet donne exactement l'affichage attendu (`a = 3, b = 2`…).
+- [ ] Si les deux valeurs sont égales, `min` et `max` renvoient **la deuxième**.
+- [ ] Ça marche aussi avec des types complexes (l'évaluateur a un fichier `ex00.cpp` pour ça).
+- Piège : le sujet appelle `::swap`, `::min`, `::max`. Le `::` veut dire « la version qui n'est dans aucun namespace » :
+  la mienne, pas celle de `std`.
 
-  ```
-  ./convert 0       →  char: Non displayable / int: 0 / float: 0.0f / double: 0.0
-  ./convert nan     →  char: impossible / int: impossible / float: nanf / double: nan
-  ./convert 42.0f   →  char: '*' / int: 42 / float: 42.0f / double: 42.0
-  ```
-- [x] Mes tests à moi : `a`, `*`, `-42`, `4.2`, `4.2f`, `+inf`, `-inff`, `2147483648`, `abc`, `""`, `1.2.3`, `42ff`.
-- [x] Débordement ou conversion absurde → « impossible ».
-- [x] Char non affichable → « Non displayable ».
-- [x] Headers des limites inclus (`<limits>`, `<cmath>`…).
+### ex01 : `iter`
+- [ ] 3 paramètres : l'adresse d'un tableau, sa longueur (`const`), une fonction. Ne renvoie rien.
+- [ ] Marche avec tout type de tableau, et avec une fonction qui est elle-même un template.
+- [ ] Marche avec une fonction qui prend `const &` **et** avec une qui prend `&`.
+- [ ] Le fichier `ex01.cpp` de l'évaluateur doit afficher `0 1 2 3 4` puis cinq fois `42`.
 
-### ex01 (cochée le 18/12)
-- [x] Classe `Serializer` non instanciable, méthodes statiques `serialize` / `deserialize`.
-- [x] Structure `Data` **non vide**, rendue avec ses fichiers.
-- [x] Le test montre que `deserialize(serialize(ptr)) == ptr`.
-- [x] Compile avec le Makefile et les 3 flags, sans relink.
-
-### ex02 (cochée le 21/12)
-- [x] `Base` : seulement un destructeur virtuel public. `A`, `B`, `C` vides, héritent de `Base`.
-- [x] `identify(Base* p)` : teste si le `dynamic_cast` renvoie `NULL`.
-- [x] `identify(Base& p)` : `try` / `catch`, **aucun pointeur** dedans.
-- [x] `<typeinfo>` n'apparaît **nulle part**.
+### ex02 : `Array`
+- [ ] Class template, forme canonique.
+- [ ] Tableau vide sans paramètre, et tableau de `n` éléments initialisés par défaut.
+- [ ] Mémoire avec `new[]` (obligatoire), et rien d'alloué « en avance ».
+- [ ] Copie et `operator=` **profonds** : modifier la copie ne change pas l'original (fiche 19).
+- [ ] `operator[]` en lecture et en écriture, et en lecture seule sur un `Array` `const`.
+- [ ] Indice hors limites → lance une `std::exception`.
+- [ ] `size()` sans paramètre, qui ne modifie pas l'objet (donc `const`).
+- [ ] Testé avec un type simple (`int`) **et** un type complexe (`std::string`).
 
 ### Pendant la soutenance 🎤
-- L'évaluateur peut me demander une **petite modification** du code, en quelques minutes.
+- L'évaluateur peut demander une **petite modification** du code, en quelques minutes.
   → Je dois comprendre chaque ligne. C'est pour ça que je code moi-même.
-- Le sujet interdit de demander des réponses directes à l'IA.
-  → Cette méthode de tutorat (indices, pas de code) respecte cette règle.
-- L'évaluateur n'est pas « trop strict sur l'affichage si l'esprit est respecté ».
-  Mais vise quand même le format exact.
-- Rendu : seul ce qui est **sur le dépôt Git** compte. Vérifie les noms de dossiers et fichiers.
+- Seul ce qui est **sur le dépôt Git** compte. Vérifier les noms de dossiers et de fichiers.
 
 ---
 
@@ -411,3 +329,36 @@ un filtre des caractères interdits, puis `strtod`. Ensuite, il fallait encore c
 2. Choisir la plus simple à lire **et** à expliquer, qui respecte le sujet.
 3. Se demander : « Est-ce que les cas peuvent se rejoindre dans un seul chemin ? »
 4. Si le code devient lourd en route, s'arrêter et chercher plus simple.
+
+---
+
+## 12. Archive CPP06 : à savoir dire en soutenance 🎤
+
+#### À savoir dire en soutenance 🎤
+- **Pourquoi passer par un `double` ?** « `strtod` lit le nombre en `double`, le type le plus grand.
+  Il contient sans perte tous les int et tous les float. Puis je convertis avec `static_cast` vers les autres. »
+- **Les casts avant les tests (n°3, gardé tel quel)** : « Caster `1e50` en `int` est un comportement indéfini,
+  mais je n'utilise pas ce résultat : je vérifie `d` avant d'afficher. »
+  Amélioration facultative : mettre le cast **dans** le `else`.
+- **`unsigned char`** : « `isprint` exige une valeur positive (0 à 255) ».
+- **`2147483647` → `float: 2147483648.0f`** : un float n'a pas assez de chiffres, il arrondit. Ce n'est pas un bug.
+- **`std::fixed` + `setprecision(1)`** : un réglage de `std::cout`, actif jusqu'à ce qu'on le change.
+  `3.14159` s'affiche `3.1` : accepté (« pas trop strict sur l'affichage si l'esprit est respecté »).
+- **`impossible` ≠ `Non displayable`** : le numéro n'existe pas dans la table ASCII (0 à 127) ≠ il existe mais ne s'affiche pas.
+
+#### À savoir dire en soutenance (ex01) 🎤
+- **Pourquoi `reinterpret_cast` ?** « Passer d'un pointeur à un entier n'a pas de sens pour `static_cast`.
+  `reinterpret_cast` relit les mêmes octets avec un autre type, sans rien vérifier. »
+- **Pourquoi `uintptr_t` ?** « Un entier non signé assez grand pour contenir une adresse. »
+- **L'adresse en hexadécimal et le nombre en décimal** : c'est la même valeur, écrite de deux façons.
+- **Ce qui casserait** : changer le nombre en route (`raw + 4`) → autre adresse → valeurs absurdes.
+
+#### À savoir dire en soutenance (ex02) 🎤
+- **Pourquoi `dynamic_cast` ?** « Il demande le vrai type à l'objet, pendant l'exécution. »
+- **Pourquoi `virtual` ?** « Sans méthode `virtual`, `dynamic_cast` de `Base` vers `A` ne compile pas.
+  Et `delete` sur un `Base*` serait un comportement indéfini. »
+- **Pointeur ou référence ?** « Si le type est faux, le pointeur donne `NULL`. Une référence ne peut pas être vide,
+  donc `dynamic_cast` lance une exception : il faut `try` / `catch`. »
+- **Pourquoi pas de forme canonique ?** « Le sujet en dispense ces classes, et elles n'ont rien à copier. »
+- **Pourquoi `std::exception` et pas `std::bad_cast` ?** « `bad_cast` vient de `<typeinfo>`, qui est interdit. »
+

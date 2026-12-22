@@ -20,6 +20,8 @@ Légende : ❌ = ne marche pas ou bug · ✅ = correct · → = ce qui se passe
 | Un nombre au hasard | `srand` + `rand` | 26 |
 | Une seule fonction pour plusieurs types | un template de fonction | 27 |
 | Une seule classe pour plusieurs types | un template de classe | 28 |
+| Donner une fonction en paramètre | un pointeur sur fonction | 29 bis |
+| Accès en lecture seule sur un objet `const` | deux versions d'une méthode | 29 bis |
 | Une liste qui grandit toute seule | `std::vector` | 30 |
 | Retrouver une valeur avec une clé | `std::map` | 30 |
 | Parcourir un conteneur | un itérateur | 31 |
@@ -165,6 +167,69 @@ int *b = new int;         → un int avec une valeur inconnue
 int *t = new int[5]();    → 5 int qui valent 0. À libérer avec delete[] (fiche 4)
 ```
 Une classe qui fait un `new` → copie profonde (fiche 19).
+
+### 29 bis. Les outils utiles pour CPP07
+
+**`::` devant un nom**
+```cpp
+::afficher(42);     → « la version qui n'est dans AUCUN namespace » : la mienne
+std::afficher(42);  → la version de la bibliothèque standard
+```
+Sans `::`, le compilateur peut hésiter entre ta fonction et celle de `std` (ex : `swap`, `min`, `max`).
+
+**Renvoyer une référence vers un paramètre**
+```cpp
+template <typename T>
+T const &premier(T const &x, T const &y) { (void)y; return x; }
+→ pas de copie : on renvoie l'objet x lui-même.
+❌ renvoyer une référence vers une variable LOCALE : elle meurt à la fin de la fonction.
+```
+
+**Une fonction en paramètre** (comme en C)
+```cpp
+void doubler(int &n) { n = n * 2; }
+
+void appliquer(int &n, void (*f)(int &)) { f(n); }
+appliquer(x, doubler);           → f est un pointeur sur fonction
+
+template <typename T>
+void montrer(T const &x) { std::cout << x << std::endl; }
+appliquer2(x, montrer<int>);     → un template : on précise le type entre < >
+```
+Se lit `void (*f)(int &)` : « f est un pointeur vers une fonction qui prend un `int &` et ne renvoie rien ».
+
+**`const` qui change tout**
+```cpp
+void lire(int const &n);    → accepte un int, et aussi un int const
+void ecrire(int &n);        → refuse un int const : il pourrait le modifier
+```
+Avec un template, `T` peut lui-même valoir `int const`. Le compilateur choisit `T` en regardant ce qu'on lui donne.
+
+**Une méthode en deux versions : `const` et non `const`**
+```cpp
+class Carnet {
+    std::string _notes[3];
+    public:
+        std::string &note(unsigned int i);               → objet normal : lecture ET écriture
+        std::string const &note(unsigned int i) const;   → objet const : lecture seule
+};
+```
+Le compilateur choisit la version selon que l'objet est `const` ou pas.
+
+**Un opérateur `[]`** : c'est une méthode comme une autre, qui s'appelle `operator[]`.
+```cpp
+carnet[1] = "ok";    → le compilateur appelle carnet.operator[](1)
+```
+
+**Créer un tableau de `n` cases initialisées**
+```cpp
+T *tab = new T[n]();    → les () initialisent : 0 pour un int, "" pour une string
+delete[] tab;           → toujours delete[] avec new[] (fiche 4)
+```
+Un tableau vide : `n` vaut 0, ou le pointeur vaut `NULL`. `delete[] NULL` ne fait rien, c'est permis.
+
+**Lancer une exception hors limites** : voir fiches 20 à 22.
+Le sujet demande seulement une `std::exception` : une classe qui hérite de `std::exception` suffit.
 
 ---
 
