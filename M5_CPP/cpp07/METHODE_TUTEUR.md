@@ -42,6 +42,7 @@ Fichiers à côté :
 - Il donne la ligne où regarder.
 - S'il y a plusieurs erreurs, il dit combien de **causes** différentes il y a.
   Ex : « 5 erreurs, mais seulement 2 causes. »
+- Chaque **nouvelle** erreur rencontrée est ajoutée au tableau « 🧯 Nouvelles erreurs de compilation » du pense-bête.
 - Il renvoie vers ce que j'ai **déjà fait** quand c'est le même problème.
   Ex : « Tu as déjà réglé ça dans `operator=` avec `other`. »
 
@@ -89,6 +90,13 @@ Fichiers à côté :
 | `base`, `*base`, `&base` | La télécommande, la télé, l'endroit où est rangée la télécommande |
 | `if` sans cas final | Léa n'a pas de consigne pour les autres couleurs : elle reste plantée |
 | `&&` pour « entre deux valeurs » | Le manège : plus de 6 ans **et** moins de 12 ans |
+| Template de fonction | Un moule à gâteau : même moule, on choisit la pâte (`int`, `string`…) |
+| `(x > y) ? x : y` quand `x == y` | Le vigile laisse passer « le plus grand » : avec deux jumeaux, sa règle prend le second |
+| Deux fonctions avec le même nom | Deux élèves avec l'étiquette « Léa » : et quand on appelle « Zoé », personne ne répond |
+| `T const &` dans `swap` | Un livre « consultation sur place » : on peut le lire, pas écrire dedans |
+| Pas de classe dans ex00 | Les moules sont posés directement sur l'étagère (le header), sans boîte |
+| `iter` | Un tapis roulant : l'ouvrier au bout fait le même geste sur chaque colis |
+| `test` ou `test()` en paramètre | Donner la carte du plombier au voisin, ou appeler le plombier soi-même tout de suite |
 
 ### Quand je bloque : le déroulé qui marche
 
@@ -121,6 +129,8 @@ Fichiers à côté :
 
 - Lire et compiler mon code avant de répondre.
 - Contester mes idées si elles sont mauvaises, et dire pourquoi.
+- **Au début de chaque exercice** : un **mini-cours** court et simple, relié au sujet
+  (à partir des vidéos de l'intra que je regarde, si j'en envoie des captures). Le résumé va dans le pense-bête.
 - **Avant chaque exercice** : comparer 2 ou 3 méthodes et proposer la plus simple à lire et à expliquer (voir section 11).
 - Remettre en question la méthode écrite ici si une plus simple existe.
 - Signaler ce qui serait refusé en évaluation (checklist de la section 9).
@@ -155,6 +165,10 @@ Fichiers à côté :
 - Quand une solution paraît compliquée, je demande « y a-t-il plus simple ? ». Proposer alors la version la plus proche de ce que je connais en C.
 - Parfois je veux juste 1 ou 2 tests, pas une liste complète : demander, ou donner les 2 plus utiles.
 - Quand mon code marche mais que j'ai l'impression de ne pas tout comprendre, je demande **un exemple qui ne marche pas**, à côté du mien. Le contraste m'aide : montrer une seule ligne changée et ce qu'elle casse.
+- Je regarde les vidéos de l'intra 42 et j'envoie des captures : faire un mini-cours à partir d'elles, et me dire lesquelles servent pour l'exercice.
+- Ne pas supposer que je me souviens de la libft (ex : `ft_striteri`). Si je dis « je ne sais pas », repartir de zéro avec **mon** code,
+  et montrer le contraste (`test` / `test()`) : ça a marché.
+- Quand je traduis un `? :` en `if`, je peux inverser les signes : me faire dérouler un exemple dans ma tête.
 
 ## 5. Ce que Claude ne doit PAS faire ❌
 
@@ -191,26 +205,53 @@ Fichiers à côté :
 comparer 2 ou 3 façons de faire, choisir la plus simple, puis écrire ici le déroulé choisi.
 D'abord **l'histoire** de l'exercice (le déroulé complet), puis le `main`, puis les fonctions.
 
-### ex00 (à choisir ensemble)
-### ex01 (à choisir ensemble)
+### ex00 : façon B (terminé le 23/12)
+- `swap` reçoit des `T &` (sans `const` : on modifie les originaux).
+- `min` / `max` reçoivent et renvoient des `T const &` : pas de copie.
+- Égalité → renvoyer **la deuxième** : `>` et `<` stricts, puis `return (b);` par défaut.
+
+### ex01 : façon B (choisie le 23/12)
+- Un moule avec **deux** types : `T` pour les cases du tableau, `F` pour la fonction.
+- Écartée, la façon A (`void (*f)(T &)`, comme en C) : avec `print<const int>` sur un tableau de `int`,
+  `T` aurait deux valeurs (`int` et `int const`) → `deduced conflicting types`. Il faudrait 2 versions de `iter`.
+- Déroulé : préparer le dossier → le `main` de tests → `iter.hpp` → compiler et checklist.
+
 ### ex02 (à choisir ensemble)
 
 ---
 
-## 8. Où j'en suis (22/12/2026)
+## 8. Où j'en suis (23/12/2026)
 
 ### CPP06 : terminé ✅ (envoyé sur GitHub le 22/12)
 - ex00, ex01, ex02 rendus. Checklist repassée le 22/12 : compilation, relink, fonctions interdites, valgrind.
 - Mes phrases de soutenance sont gardées en section 12. **À relire avant la soutenance de CPP06.**
 - Question de révision en attente : avec un objet `B`, combien d'exceptions sont lancées avant que Zoé annonce « B » ?
 
-### CPP07 : à commencer
-- Les dossiers `ex00/`, `ex01/`, `ex02/` contiennent encore le squelette de CPP06.
-- `cpp07/main.cpp` : le `main` de test fourni pour `Array` (ex02). À garder pour plus tard.
-- Fiches à lire avant : 27, 28, 29 de `pense_bete_CPP06_09.md`.
+### CPP07 ex00 : terminé ✅ (23/12)
+- `whatever.hpp` : `swap`, `min`, `max` en templates (façon B, section 7). Squelette de CPP06 supprimé, `SRCS = main.cpp`.
+- Checklist passée : `make re`, pas de relink, pas de fonction interdite, affichage identique au sujet,
+  égalité → renvoie bien la 2ᵉ (vérifié par adresse), testé avec une classe `Awesome` (type complexe).
+- Facultatif : le Makefile ne voit pas les changements du `.hpp` → faire `make re` après avoir modifié le header.
 
-### Ensuite
-- **ex00** : comparer les façons de faire avec Claude, raconter l'histoire, puis renommer le squelette en `whatever.hpp`.
+### CPP07 ex01 : en cours (étape 1 de 4)
+- Méthode choisie : façon B, `template <typename T, typename F>` (section 7).
+- Carte : 1. préparer le dossier → 2. le `main` de tests → 3. `iter.hpp` → 4. compiler et checklist.
+- Fait : `iter.hpp` créé (guard `ITER_HPP`), `NAME = iter`, 4 tableaux (`char`, `string`, `int`, `double`) dans le `main`.
+  J'ai commencé la ligne de `iter` : `void iter(T* array, size_t const size_array, F function)`.
+- **À reprendre** :
+  - `main.cpp` inclut encore `"whatever.hpp"` → mettre `"iter.hpp"`.
+  - Dans `iter.hpp`, enlever les anciens `swap` / `min` / `max` en commentaire.
+  - Puis étape 2 : écrire les fonctions de test (une qui affiche, une qui modifie) et les appels à `iter`.
+    Penser au test de l'évaluateur : `print<const int>` sur un tableau de `int` normaux.
+  - Le corps de `iter` : c'est la boucle de `ft_striteri` (ligne 24 : `f(i, &s[i]);`), avec la longueur au lieu du `\0`.
+
+### CPP07 ex02 : pas commencé
+- J'ai supprimé le dossier `ex02/` (squelette de CPP06). À recréer avec `Makefile`, `main.cpp`, `Array.hpp`.
+- `cpp07/main.cpp` : le `main` de test fourni pour `Array`. À garder pour ex02.
+
+### Vidéos de l'intra (d07)
+- Vues : 01 Templates. Conseillée aussi : 00 From C, parametric macros.
+- Pas nécessaires pour le sujet : 02 Default type, 03 Specialization.
 
 ### Compris en route 💡
 - `return` dans une fonction `void` ne renvoie rien : il arrête la fonction.
@@ -244,6 +285,11 @@ D'abord **l'histoire** de l'exercice (le déroulé complet), puis le `main`, pui
 - `identify(*null)` est un comportement indéfini : une référence doit toujours désigner un vrai objet.
 - Une struct se termine par `;` après l'accolade.
 - Si je supprime un fichier, je dois aussi l'enlever de `SRCS` dans le Makefile.
+- Un template de fonction n'a pas besoin de classe : il est posé directement dans le header, et on l'appelle avec `::`.
+- `(x > y) ? x : y` est un mini `if`. Avec `x == y`, `x > y` est faux → ça renvoie `y`. Avec `>=`, ça renverrait `x`.
+- Renvoyer `T const &` au lieu de `T` : on renvoie l'objet lui-même, pas une photocopie.
+- `swap` ne peut pas prendre de `const` : `const` promet de ne pas modifier, et `swap` écrit dedans.
+- Une fonction en paramètre se donne **sans** parenthèses : c'est l'autre fonction qui l'appellera.
 
 ---
 

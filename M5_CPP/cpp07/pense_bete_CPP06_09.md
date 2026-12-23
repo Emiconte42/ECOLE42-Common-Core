@@ -136,6 +136,14 @@ template <typename T> void deux(T a, T b);
 ❌ deux(1, 2.5);    → int ou double ? Le compilateur refuse de choisir.
 ```
 
+**Résumé de la vidéo 01 (intra 42, d07)**
+- `max<int>(a, b)` : je choisis le type (explicite). `max(a, b)` : le compilateur devine (implicite). Même résultat.
+- `(x > y) ? x : y` est un mini `if` : « si `x > y`, donne `x`, sinon donne `y` ».
+  Si `x == y`, `x > y` est faux → ça donne `y`, **la deuxième**. Pas d'erreur.
+- Macro C ou template ? La macro colle le texte : `MAX(foo(), b)` peut appeler `foo` deux fois.
+  Le template est une vraie fonction : `foo` est appelée une seule fois.
+- C++98 : `List< List<int> >` avec **un espace** entre les `>`. Sinon `>>` est lu comme un décalage.
+
 ### 28. Template de classe
 ```cpp
 template <typename T>
@@ -197,6 +205,11 @@ void montrer(T const &x) { std::cout << x << std::endl; }
 appliquer2(x, montrer<int>);     → un template : on précise le type entre < >
 ```
 Se lit `void (*f)(int &)` : « f est un pointeur vers une fonction qui prend un `int &` et ne renvoie rien ».
+
+- `appliquer(x, doubler)` **sans** parenthèses : je donne la fonction, c'est `appliquer` qui l'appellera.
+  Image : je donne la carte du plombier à mon voisin, c'est lui qui l'appellera.
+- `doubler()` **avec** parenthèses : je l'appelle moi-même, tout de suite.
+- Déjà vu en C : `ft_striteri(str, test)` dans ma libft (`M0_LIBFT/ft_striteri.c`). `test` est appelée sur chaque lettre.
 
 **`const` qui change tout**
 ```cpp
@@ -367,3 +380,6 @@ double us = static_cast<double>(std::clock() - debut) / CLOCKS_PER_SEC * 1000000
 | `deduced conflicting types for parameter ‘T’` | deux types différents pour un seul `T` | même type, ou `f<double>(...)` | 27 |
 | `need ‘typename’ before ‘T::iterator’` | le compilateur ne sait pas que c'est un type | ajoute `typename` | 31 |
 | `undefined reference` sur un template | son code est dans un `.cpp` | mets-le dans le header | 29 |
+| `redefinition of ‘template<class T> T f(...)’` | deux fonctions ont le même nom et les mêmes paramètres | vérifie le nom (copier-coller oublié ?) | 27 |
+| `‘::f’ has not been declared; did you mean ‘std::f’?` | aucune fonction `f` hors namespace : la tienne n'existe pas (ou a un autre nom) | écris-la, ou corrige son nom | 29 bis |
+| `no return statement in function returning non-void` | la fonction promet de renvoyer un type, mais n'a pas de `return` | mets `void` si elle ne renvoie rien | — |

@@ -2,7 +2,7 @@
 #                                   CONFIG                                     #
 # **************************************************************************** #
 
-NAME		= convert
+NAME		= iter
 
 CC			= c++
 
@@ -14,7 +14,7 @@ CFLAGS		= -Wall -Wextra -Werror -std=c++98
 
 OBJ_DIR = objs/
 
-SRCS = main.cpp ScalarConverter.cpp utils/utils.cpp
+SRCS = main.cpp
 
 # **************************************************************************** #
 #                                   COMPIL                                    #

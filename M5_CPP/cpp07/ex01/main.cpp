@@ -1,15 +1,11 @@
-#include "ScalarConverter.hpp"
+#include "whatever.hpp"
 
-int	main(int argc, char **argv)
+int	main()
 {
-	if (argc != 2)
-	{
-		std::cerr << "Usage : ./convert <literal>" << std::endl;
-		return (ERROR);
-	}
-	else
-	{
-		ScalarConverter::convert(argv[1]);
-	}
-	return (SUCCESS);
+	char		charArray[] = {'a', 'b', 'c', 'd', 'e'};
+	std::string	strArray[] = {"one", "two", "three", "four", "five"};
+	int			intArray[] = {1, 2, 3, 4, 5};
+	double		doubleArray[] = {1.1, 2.2, 3.3, 4.4, 5.5};
+
+	return 0;
 }
